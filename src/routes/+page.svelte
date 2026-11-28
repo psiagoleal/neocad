@@ -942,8 +942,8 @@
 <section class="app-shell">
 	<AppTopMenu
 		appName={appMetadata.name}
-		{activeWorkspace}
 		currentDocumentTitle={currentDocument?.fileName ?? null}
+		{activeWorkspace}
 		{hasVisitedViewerWorkspace}
 		{unreadMessages}
 		{isOpening}
@@ -1006,13 +1006,8 @@
 				{currentDocument}
 				{backgroundTheme}
 				{progress}
-				{isViewerReady}
-				{isOpening}
 				{isDragActive}
 				{isTauriRuntime}
-				onOpenDrawing={openCadDrawing}
-				onFitView={fitDrawingToView}
-				onToggleBackground={toggleViewerBackground}
 				onDragEnter={handleViewerDragEnter}
 				onDragOver={handleViewerDragOver}
 				onDragLeave={handleViewerDragLeave}
@@ -1051,13 +1046,7 @@
 			/>
 		</section>
 
-		<MessagesDock
-			{notifications}
-			isVisible={isMessagesVisible}
-			{unreadMessages}
-			onOpen={openMessagesDock}
-			onClose={closeMessagesDock}
-		/>
+		<MessagesDock {notifications} isVisible={isMessagesVisible} onClose={closeMessagesDock} />
 
 		<HelpCommandsDialog
 			open={isCommandsHelpOpen}

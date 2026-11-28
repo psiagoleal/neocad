@@ -10,44 +10,26 @@
 
 ## Último turno
 
-- **Data:** 2026-11-04
+- **Data:** 2026-11-28
 - **Branch:** `feat/kernel-cad-k3` · PR em rascunho
   [#2](https://github.com/psiagoleal/neocad/pull/2)
-- **Commit:** `e8db593` (resultado do MT-KV-15 e tickets novos); antes, `39719f6` (MT-UI-09)
+- **Commit:** ver `git log` (MT-UI-15); antes, `e8db593` (resultado do MT-KV-15)
 - **Estado da árvore:** limpa após o commit · **DoD:** ver a mensagem do commit
   (`make kernel-check`, `pnpm build` com o orçamento, `pnpm lint`, `pnpm check`,
   `pnpm test`)
 
 ## Metas cumpridas neste turno
 
-- **MT-KV-14g:** a seleção mora no kernel (`select_area_into`, `change_selection`,
-  `selection`, `selection_count`, poda a cada edição); a tela guarda só a janela aberta e
-  a contagem. O destaque não copia segmentos: o kernel dá as faixas (primeiro vértice e
-  contagem) dos blocos que a placa já tem, redesenhadas com `WEBGL_multi_draw` (ou na CPU,
-  no canvas 2D). A área aceita direto a entidade com caixa dentro, e o índice espacial
-  deixou de ordenar achados grandes. **S6 com 90 001 selecionadas: ~350 → 69 ms**, sem
-  `test.fail()`; clique 6–11 ms. Mudanças de comportamento: a seleção vive num espaço só
-  e os ids vêm em ordem de id. Corrigido: trocar o tema apagava o destaque com a seleção
-  viva. `.wasm` 523 992 bytes (+11 368). Parte 1 em `9dd4617`; parte 2 em `5fc46a6`.
-- Crítica do GLM-5.2 sobre o MT-KV-14g (2026-11-04, duas rodadas por metade do diff):
-  só um comentário desatualizado se confirmou, corrigido; o resto não resistiu à leitura.
-- **MT-UI-08:** `Exibir > Vírgula decimal` troca a entrada e a saída para `1,5;2`,
-  lembrado entre sessões; o ponto e vírgula também separa coordenadas no modo padrão.
-  Critérios D7–D10 na spec 10. Testes de unidade escritos pelo GLM-5.2 só a partir dos
-  critérios (os `qwen3-coder` do gateway estavam sem instância saudável).
-- **MT-KV-15:** rodado pelo mantenedor no Linux (RTX 3070, WebKitGTK): `webgl2`, pan,
-  zoom, edição e seleção sem problema; a abertura dos 100 mil levou ~7 s (meta 5 s),
-  que virou o MT-KV-17. O Windows virou o MT-KV-15b (sem máquina).
-- Do uso do app empacotado: área de desenho com 224 px de altura; linha de comando
-  deve flutuar com histórico sob demanda; digitar em qualquer lugar deve ir para a
-  linha. Viraram MT-UI-15, 16 e 17, na frente dos menus.
-- **Spec 11 e casca do aplicativo** (decisões de 2026-11-04): abrir no `Desenho1`, aba
-  `Início`, barra de menus clássica primeiro e faixa de opções depois, tema escuro,
-  aparência própria. Tickets MT-UI-09 a 14.
-- **MT-UI-09:** o app abre no `Desenho1`; `Arquivo > Novo` e `Abrir` pedem confirmação
-  com alterações. Três defeitos achados pelos testes e corrigidos (ver o ticket).
-- A rodada anterior (MT-KV-14c a 14e, 14h) está no
-  [arquivo](handoff-arquivo.md#rodada-de-2026-11-02-seleção-e-edição-na-tela).
+- **MT-UI-15:** casca compacta. Na janela de 1280×720 a área de desenho foi de 270
+  para 574 px de altura: barra de menus numa linha só, menus de texto com itens de
+  ~24 px, sem o cabeçalho "Canvas CAD", sem margens em volta, um só botão "Mensagens",
+  progresso flutuando sobre o desenho. Critérios I5–I8 na spec 11.
+- Corrigido: abrir um arquivo antes de o upstream terminar de montar falhava ("Viewer
+  CAD ainda não foi inicializado.") e deixava a carga em 0%; o botão da tela inicial
+  escondia a corrida. `openDocument` agora espera a montagem em curso.
+- Sem gateway hoje (fim de semana): testes e revisão feitos por mim.
+- A rodada anterior (MT-KV-14g, MT-UI-08, MT-KV-15, spec 11, MT-UI-09) está no
+  [arquivo](handoff-arquivo.md#rodada-de-2026-11-04-seleção-no-kernel-vírgula-decimal-e-desenho1).
 
 ## O que mudou de rumo
 
@@ -64,9 +46,9 @@
 
 ## Próximo passo sugerido
 
-1. MT-UI-15 (casca compacta: sai o cabeçalho "Canvas CAD", densidade do AutoCAD),
-   depois MT-UI-16 (linha de comando flutuante) e MT-UI-17 (digitar vai para a linha).
-   Critérios EARS nas specs 11 e 08 antes de cada um.
+1. MT-UI-16 (linha de comando flutuante, histórico sob demanda, e as abas de espaço numa
+   faixa abaixo do desenho), depois MT-UI-17 (digitar vai para a linha). Critérios EARS
+   nas specs 11 e 08 antes de cada um.
 2. MT-UI-10 (barra de menus clássica), MT-UI-11 a 14.
 3. MT-KV-17 (abertura em ~7 s no WebKitGTK), medindo por etapa.
 

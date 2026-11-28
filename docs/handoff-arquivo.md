@@ -8,6 +8,7 @@
 
 ## Índice
 
+- [Rodada de 2026-11-04: seleção no kernel, vírgula decimal e Desenho1](#rodada-de-2026-11-04-seleção-no-kernel-vírgula-decimal-e-desenho1) — MT-KV-14g, MT-UI-08, MT-KV-15, MT-UI-09
 - [Rodada de 2026-11-02: seleção e edição na tela](#rodada-de-2026-11-02-seleção-e-edição-na-tela) — MT-KV-14c, 14d1–14d5, 14f, 14h, 14e
 - [Rodada de 2026-11-02: upstream sem comandos](#rodada-de-2026-11-02-upstream-sem-comandos) — MT-KV-13b, MT-UI-05
 - [Rodada de 2026-11-02: linha de comando visível](#rodada-de-2026-11-02-linha-de-comando-visível) — MT-KV-14b
@@ -32,6 +33,37 @@
   review, ADR 0007, specs, plano, higiene HG-01..06 e MT-K3-13.
 - [Rodadas até 2026-09-25](#rodadas-até-2026-09-25) — fases K1, K2, KL e o início de K3,
   movidas como estavam em 2026-10-29 (MT-HG-02).
+
+## Rodada de 2026-11-04: seleção no kernel, vírgula decimal e Desenho1
+
+Commit `94f03df`.
+
+- **MT-KV-14g:** a seleção mora no kernel (`select_area_into`, `change_selection`,
+  `selection`, `selection_count`, poda a cada edição); a tela guarda só a janela aberta e
+  a contagem. O destaque não copia segmentos: o kernel dá as faixas (primeiro vértice e
+  contagem) dos blocos que a placa já tem, redesenhadas com `WEBGL_multi_draw` (ou na CPU,
+  no canvas 2D). A área aceita direto a entidade com caixa dentro, e o índice espacial
+  deixou de ordenar achados grandes. **S6 com 90 001 selecionadas: ~350 → 69 ms**, sem
+  `test.fail()`; clique 6–11 ms. Mudanças de comportamento: a seleção vive num espaço só
+  e os ids vêm em ordem de id. Corrigido: trocar o tema apagava o destaque com a seleção
+  viva. `.wasm` 523 992 bytes (+11 368). Parte 1 em `9dd4617`; parte 2 em `5fc46a6`.
+- Crítica do GLM-5.2 sobre o MT-KV-14g (2026-11-04, duas rodadas por metade do diff):
+  só um comentário desatualizado se confirmou, corrigido; o resto não resistiu à leitura.
+- **MT-UI-08:** `Exibir > Vírgula decimal` troca a entrada e a saída para `1,5;2`,
+  lembrado entre sessões; o ponto e vírgula também separa coordenadas no modo padrão.
+  Critérios D7–D10 na spec 10. Testes de unidade escritos pelo GLM-5.2 só a partir dos
+  critérios (os `qwen3-coder` do gateway estavam sem instância saudável).
+- **MT-KV-15:** rodado pelo mantenedor no Linux (RTX 3070, WebKitGTK): `webgl2`, pan,
+  zoom, edição e seleção sem problema; a abertura dos 100 mil levou ~7 s (meta 5 s),
+  que virou o MT-KV-17. O Windows virou o MT-KV-15b (sem máquina).
+- Do uso do app empacotado: área de desenho com 224 px de altura; linha de comando
+  deve flutuar com histórico sob demanda; digitar em qualquer lugar deve ir para a
+  linha. Viraram MT-UI-15, 16 e 17, na frente dos menus.
+- **Spec 11 e casca do aplicativo** (decisões de 2026-11-04): abrir no `Desenho1`, aba
+  `Início`, barra de menus clássica primeiro e faixa de opções depois, tema escuro,
+  aparência própria. Tickets MT-UI-09 a 14.
+- **MT-UI-09:** o app abre no `Desenho1`; `Arquivo > Novo` e `Abrir` pedem confirmação
+  com alterações. Três defeitos achados pelos testes e corrigidos (ver o ticket).
 
 ## Rodada de 2026-11-02: seleção e edição na tela
 

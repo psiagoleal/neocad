@@ -29,7 +29,11 @@ test('o canvas do viewer tem altura real após abrir um DXF', async ({ page }) =
 	const fileChooser = await fileChooserPromise;
 	await fileChooser.setFiles(fixture);
 
-	await expect(page.getByRole('heading', { name: 'minimal.dxf', exact: true })).toBeVisible({
+	await expect(
+		page
+			.getByRole('tablist', { name: 'Desenhos abertos' })
+			.getByRole('tab', { name: 'minimal.dxf' })
+	).toBeVisible({
 		timeout: 60_000
 	});
 

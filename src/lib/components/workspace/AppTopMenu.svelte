@@ -114,11 +114,9 @@
 
 <svelte:document onclick={handleDocumentClick} onkeydown={handleDocumentKeydown} />
 
-<header class="top-menu card-panel" bind:this={menuRoot}>
+<header class="top-menu" bind:this={menuRoot}>
 	<div class="top-menu-bar">
-		<div class="menu-brand compact-brand">
-			<h1>{appName}</h1>
-		</div>
+		<span class="menu-brand">{appName}</span>
 
 		<nav class="menu-groups" aria-label="Menu principal do workspace">
 			<div class="menu-group">
@@ -327,9 +325,6 @@
 		</nav>
 
 		<div class="top-menu-actions">
-			{#if currentDocumentTitle}
-				<span class="top-menu-document-name">{currentDocumentTitle}</span>
-			{/if}
 			<button class="utility-button" type="button" onclick={onToggleMessages}>
 				Mensagens
 				{#if unreadMessages > 0}

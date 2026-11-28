@@ -2,8 +2,9 @@
 
 # 11 — Interface do aplicativo
 
-- **Estado:** Parcial. Abertura no desenho novo e aba `Início` com critérios (I1–I4,
-  2026-11-04); os demais itens fecham os seus quando o ticket abrir.
+- **Estado:** Parcial. Abertura no desenho novo e aba `Início` (I1–I4, 2026-11-04) e
+  casca compacta (I5–I8, 2026-11-28) com critérios; os demais itens fecham os seus
+  quando o ticket abrir.
 - **Fase:** UI/UX · **ADRs:** 0007, 0008 · **Relacionadas:** 07, 08, 10
 
 ## Problema e resultado esperado
@@ -69,3 +70,17 @@ KP1; personalização de menus e de atalhos; a caixa de opções (`OPTIONS`).
 Abrir um arquivo continua como hoje: o desenho aberto ocupa a aba, com o nome do
 arquivo. O nome digitado do comando `NEW` / `QNEW` entra quando for registrado no
 catálogo (spec 08), pela página oficial de atalhos de cada idioma.
+
+## Critérios de aceite (EARS) — casca compacta
+
+A medida de referência é a janela de 1280×720 dos e2e. Hoje, nela, a área de desenho
+tem 270 px de altura: a barra do topo empilha em três linhas abaixo de 1360 px de
+largura (162 px), o cabeçalho "Canvas CAD" leva 44 px e as margens e bordas em volta,
+mais uns 60 px. A linha de comando, ainda encaixada embaixo, sai da conta no MT-UI-16.
+
+| id  | critério                                                                                                                                                                                                                                                                                                                                | prova                |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- |
+| I5  | Numa janela de 1280×720, a área de desenho DEVE ter pelo menos 540 px de altura e 1270 px de largura.                                                                                                                                                                                                                                   | `pnpm test:e2e home` |
+| I6  | A partir de 1024 px de largura, a barra de menus DEVE caber numa linha só, com até 32 px de altura, e os menus de cima, as abas de arquivo e as abas de espaço DEVEM ter até 28 px de altura cada; os itens de um menu aberto DEVEM ter até 26 px.                                                                                      | `pnpm test:e2e home` |
+| I7  | NÃO DEVE haver cabeçalho entre as abas de arquivo e a área de desenho; o nome do desenho fica na aba, e o que os botões do cabeçalho faziam fica nos menus (`Arquivo > Abrir`, `Exibir > Ajustar vista ao desenho`, `Exibir > Alternar fundo`). As mensagens têm um acesso só, na barra de menus; nada flutua sobre a linha de comando. | `pnpm test:e2e home` |
+| I8  | QUANDO um arquivo está carregando, o progresso DEVE aparecer sobre a área de desenho, sem mudar a altura dela.                                                                                                                                                                                                                          | `pnpm test:e2e home` |

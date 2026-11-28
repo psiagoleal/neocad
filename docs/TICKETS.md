@@ -37,8 +37,6 @@ UI começa pelo que não depende de KV.
       N1 no app empacotado: 100 mil abrem em ~7 s no WebKitGTK.
 - [ ] [MT-KV-15b](tickets/kv-kernel-e-o-que-se-ve.md#mt-kv-15b-verificação-na-nvidia-windows) —
       verificação na NVIDIA, Windows — bloqueado por máquina Windows com NVIDIA.
-- [ ] [MT-UI-15](tickets/ui-interface.md#mt-ui-15-casca-compacta-a-área-de-desenho-ocupa-a-janela) —
-      casca compacta: a área de desenho ocupa a janela.
 - [ ] [MT-UI-16](tickets/ui-interface.md#mt-ui-16-linha-de-comando-flutuante-com-histórico-sob-demanda) —
       linha de comando flutuante, histórico sob demanda.
 - [ ] [MT-UI-17](tickets/ui-interface.md#mt-ui-17-digitar-em-qualquer-lugar-vai-para-a-linha-de-comando) —
@@ -66,6 +64,8 @@ UI começa pelo que não depende de KV.
 
 ## Concluídos
 
+- [x] [MT-UI-15](tickets/ui-interface.md#mt-ui-15-casca-compacta-a-área-de-desenho-ocupa-a-janela) —
+      casca compacta: desenho de 270 para 574 px de altura em 1280×720.
 - [x] [MT-KV-15](tickets/kv-kernel-e-o-que-se-ve.md#mt-kv-15-verificação-na-nvidia) —
       NVIDIA no Linux: webgl2, pan, zoom, edição e seleção sem problema.
 - [x] [MT-UI-09](tickets/ui-interface.md#mt-ui-09-abrir-no-desenho1-com-a-aba-início) —

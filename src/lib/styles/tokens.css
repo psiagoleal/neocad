@@ -39,7 +39,6 @@
 	--font-family-base: 'Inter', 'Segoe UI', system-ui, sans-serif;
 	--transition-fast: 180ms ease;
 	--z-workspace: 1;
-	--z-fab: 30;
 	--z-dock: 31;
 	--z-top-menu: 40;
 	--z-menu: 50;

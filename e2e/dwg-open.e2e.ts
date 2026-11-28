@@ -39,7 +39,11 @@ test('abre o arquivo DWG de referência do NeoCAD', async ({ page }) => {
 	await expect(page.getByRole('button', { name: 'Fundo escuro' })).toBeVisible({
 		timeout: 120_000
 	});
-	await expect(page.getByRole('heading', { name: referenceDwgName, exact: true })).toBeVisible({
+	await expect(
+		page
+			.getByRole('tablist', { name: 'Desenhos abertos' })
+			.getByRole('tab', { name: referenceDwgName })
+	).toBeVisible({
 		timeout: 120_000
 	});
 	await expect(page.getByText('Falha ao carregar', { exact: false })).toHaveCount(0);

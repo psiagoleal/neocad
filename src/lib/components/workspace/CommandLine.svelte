@@ -216,9 +216,7 @@
 
 <style>
 	.linha-de-comando {
-		margin-top: var(--space-2, 0.5rem);
-		border: 1px solid var(--color-border);
-		border-radius: var(--radius-md, 6px);
+		border-top: 1px solid var(--color-border);
 		background: #0b1628;
 		color: #cfddf8;
 		font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;

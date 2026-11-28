@@ -8,9 +8,7 @@
 
 .home-hero,
 .home-panel,
-.viewer-frame,
-.messages-dock,
-.top-menu {
+.messages-dock {
 	padding: var(--space-5);
 }
 
@@ -97,7 +95,6 @@
 button,
 .status-chip,
 .nav-button,
-.messages-fab,
 .utility-button,
 .menu-trigger {
 	border: none;
@@ -125,7 +122,6 @@ button:disabled {
 .inline-action,
 .recent-list button,
 .nav-button,
-.messages-fab,
 .utility-button,
 .menu-trigger,
 .menu-item {

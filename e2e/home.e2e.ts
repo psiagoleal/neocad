@@ -8,6 +8,7 @@
  */
 
 import { readFile } from 'node:fs/promises';
+import path from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 
 const LIVRE = 'Comando:';
@@ -165,4 +166,125 @@ test('Abrir também pede confirmação se houve edição; recusar não abre nada
 	expect(escolheu).toBe(false);
 	await expect(abas(page).getByRole('tab', { name: 'Desenho1' })).toBeVisible();
 	await expect(tela).toHaveAttribute('data-entidades', '1');
+});
+
+test.describe('casca compacta (I5–I8)', () => {
+	test('a área de desenho ocupa quase toda a janela de 1280×720 (I5)', async ({ page }) => {
+		await page.setViewportSize({ width: 1280, height: 720 });
+		await page.goto('/');
+		const tela = page.locator('canvas[data-tela="kernel"]');
+		await expect(tela).toBeVisible();
+		const caixa = await tela.boundingBox();
+		expect(caixa!.height).toBeGreaterThanOrEqual(540);
+		expect(caixa!.width).toBeGreaterThanOrEqual(1270);
+	});
+
+	for (const largura of [1024, 1280]) {
+		test(`menus numa linha só e barras baixas em ${largura} px (I6)`, async ({ page }) => {
+			await page.setViewportSize({ width: largura, height: 720 });
+			await page.goto('/');
+			await expect(page.locator('canvas[data-tela="kernel"]')).toBeVisible();
+
+			const barra = await page
+				.getByRole('navigation', { name: 'Menu principal do workspace' })
+				.boundingBox();
+			const topo = await page.locator('header.top-menu').boundingBox();
+			expect(topo!.height).toBeLessThanOrEqual(32);
+			expect(barra!.height).toBeLessThanOrEqual(32);
+			for (const menu of ['Arquivo', 'Editar', 'Exibir', 'Janela', 'Ajuda']) {
+				const b = await page.getByRole('button', { name: menu, exact: true }).boundingBox();
+				expect(b!.height, menu).toBeLessThanOrEqual(28);
+			}
+			const aba = await abas(page).getByRole('tab', { name: 'Desenho1' }).boundingBox();
+			expect(aba!.height).toBeLessThanOrEqual(28);
+
+			await page.getByRole('button', { name: 'Arquivo', exact: true }).click();
+			for (const item of ['Novo', 'Abrir desenho CAD', 'Salvar']) {
+				const b = await page.getByRole('button', { name: item, exact: true }).boundingBox();
+				expect(b!.height, item).toBeLessThanOrEqual(26);
+			}
+		});
+	}
+
+	test('as abas de espaço também são baixas (I6)', async ({ page }) => {
+		await page.setViewportSize({ width: 1280, height: 720 });
+		await page.goto('/');
+		await expect(page.locator('canvas[data-tela="kernel"]')).toBeVisible();
+		const chooser = page.waitForEvent('filechooser');
+		await menuArquivo(page, 'Abrir desenho CAD');
+		await (await chooser).setFiles(path.join(process.cwd(), 'e2e/fixtures/two-layouts.dxf'));
+		const modelo = page
+			.getByRole('tablist', { name: 'Espaços do desenho' })
+			.getByRole('tab')
+			.first();
+		await expect(modelo).toBeVisible({ timeout: 30_000 });
+		expect((await modelo.boundingBox())!.height).toBeLessThanOrEqual(28);
+	});
+
+	test('sem cabeçalho acima do desenho; o que ele fazia está nos menus (I7)', async ({ page }) => {
+		await page.goto('/');
+		await expect(page.locator('canvas[data-tela="kernel"]')).toBeVisible();
+		await expect(page.locator('section.viewer-screen').getByRole('heading')).toHaveCount(0);
+		await expect(
+			page.locator('section.viewer-screen').getByRole('button', { name: /Ajustar|Fundo|Abrir/ })
+		).toHaveCount(0);
+
+		await page.getByRole('button', { name: 'Exibir' }).click();
+		await expect(page.getByRole('button', { name: 'Ajustar vista ao desenho' })).toBeVisible();
+		await expect(page.getByRole('button', { name: 'Alternar fundo do canvas' })).toBeVisible();
+		await page.getByRole('button', { name: 'Arquivo' }).click();
+		await expect(page.getByRole('button', { name: 'Abrir desenho CAD' })).toBeVisible();
+		await page.keyboard.press('Escape');
+
+		await expect(page.getByRole('button', { name: /^Mensagens/ })).toHaveCount(1);
+	});
+
+	test('o progresso da carga não muda a altura da área de desenho (I8)', async ({ page }) => {
+		await page.setViewportSize({ width: 1280, height: 720 });
+		await page.goto('/');
+		const tela = page.locator('canvas[data-tela="kernel"]');
+		await expect(tela).toBeVisible();
+		await page.evaluate(() => {
+			const alturas: number[] = [];
+			(window as unknown as { __alturas: number[] }).__alturas = alturas;
+			const alvo = document.querySelector('.viewer-surface')!;
+			new ResizeObserver((e) => alturas.push(Math.round(e[0].contentRect.height))).observe(alvo);
+		});
+
+		const chooser = page.waitForEvent('filechooser');
+		await menuArquivo(page, 'Abrir desenho CAD');
+		await (await chooser).setFiles(path.join(process.cwd(), 'e2e/fixtures/minimal.dxf'));
+		await expect(abas(page).getByRole('tab', { name: 'minimal.dxf' })).toBeVisible({
+			timeout: 30_000
+		});
+		await page.waitForTimeout(1000);
+
+		const alturas = await page.evaluate(
+			() => (window as unknown as { __alturas: number[] }).__alturas
+		);
+		expect(new Set(alturas).size, `alturas vistas: ${alturas.join(', ')}`).toBe(1);
+	});
+});
+
+test('abrir antes de o upstream terminar de montar espera por ele e abre', async ({ page }) => {
+	test.setTimeout(60_000);
+	// Atrasa só o pedaço do build que traz o upstream, para o clique chegar antes dele.
+	await page.route('**/_app/immutable/**/*.js', async (rota) => {
+		const resposta = await rota.fetch();
+		const corpo = await resposta.text();
+		if (corpo.includes('AcApDocManager')) await new Promise((r) => setTimeout(r, 4000));
+		await rota.fulfill({ response: resposta, body: corpo });
+	});
+	await page.goto('/');
+	const tela = page.locator('canvas[data-tela="kernel"]');
+	await expect(tela).toBeVisible();
+
+	const chooser = page.waitForEvent('filechooser');
+	await menuArquivo(page, 'Abrir desenho CAD');
+	await (await chooser).setFiles(path.join(process.cwd(), 'e2e/fixtures/minimal.dxf'));
+
+	await expect(page.getByText('Desenho carregado com sucesso')).toBeVisible({ timeout: 30_000 });
+	await expect(abas(page).getByRole('tab', { name: 'minimal.dxf' })).toBeVisible();
+	await expect(page.getByText('ainda não foi inicializado')).toHaveCount(0);
+	await expect(page.getByRole('status', { name: 'Carregamento' })).toHaveCount(0);
 });

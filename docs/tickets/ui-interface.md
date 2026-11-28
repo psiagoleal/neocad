@@ -240,6 +240,22 @@ o tema, a barra de status, a barra de ferramentas e, por último, a faixa de op�
   mínima da área de desenho medida no e2e numa janela de 1280×720.
 - **Fora de escopo:** tema (MT-UI-11); a linha de comando flutuante (MT-UI-16).
 - **Depende de:** MT-UI-09.
+- **Resultado (2026-11-28):** critérios I5–I8 na spec 11. Na janela de 1280×720 a área
+  de desenho foi de 270 para 574 px de altura e ocupa a largura toda. A barra do topo
+  ficou numa linha só (a regra que a empilhava abaixo de 1360 px saiu), com menus de
+  texto simples; os itens dos menus abertos viraram linhas de ~24 px, e
+  `Vírgula decimal` mostra ✓ quando ligada. Saíram o cabeçalho "Canvas CAD" com os
+  botões (`ViewerToolbar.svelte` removido; tudo já estava nos menus), o nome repetido
+  do desenho na barra (fica na aba), as margens e bordas em volta e o segundo botão
+  "Mensagens", que flutuava sobre a linha de comando. O progresso da carga flutua sobre
+  o desenho. Defeito achado e corrigido: abrir um arquivo antes de o upstream terminar
+  de montar falhava com "Viewer CAD ainda não foi inicializado." e deixava a carga
+  parada em 0%; o botão da tela inicial escondia isso por ficar desabilitado até o
+  upstream montar, e o menu não espera. Agora `openDocument` espera a montagem em
+  curso; um e2e atrasa de propósito o pedaço do upstream e prova. Testes ajustados à
+  casca nova: o "Fundo escuro" e os títulos `minimal.dxf` e do DWG saíram (agora o
+  canvas do upstream e a aba), e o `FILLET` ajusta a vista antes de clicar, porque o
+  desenho maior empurrou o ponto para fora da tela.
 
 ### MT-UI-16: Linha de comando flutuante, com histórico sob demanda
 
@@ -251,6 +267,9 @@ o tema, a barra de status, a barra de ferramentas e, por último, a faixa de op�
   implementar; os e2e da linha de comando seguem passando.
 - **Fora de escopo:** arrastar a linha para outro lugar; entrada dinâmica junto ao
   cursor.
+- **Junto:** as abas de espaço (`Model`, `Prancha A1`…) hoje ficam sobre o canto do
+  desenho, por cima do ícone de eixos; no AutoCAD elas ficam numa faixa abaixo da área
+  de desenho. Com a linha flutuando, a faixa vai para baixo.
 - **Depende de:** MT-UI-15.
 
 ### MT-UI-17: Digitar em qualquer lugar vai para a linha de comando

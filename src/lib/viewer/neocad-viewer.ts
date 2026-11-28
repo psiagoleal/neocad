@@ -254,6 +254,8 @@ export function aplicarFundoDoUpstream(vista: VistaComFundo, escuro: boolean): v
 export class NeoCadViewer {
 	private cadModule: CadSimpleViewerModule | null = null;
 	private docManager: AcApDocManagerType | null = null;
+	/** A montagem em curso: abrir um arquivo durante ela espera, em vez de falhar. */
+	private montagem: Promise<void> | null = null;
 	private activeDocumentSource: CadDocumentPayload['source'] | undefined;
 	private activeDocumentPath: string | undefined;
 	private readonly callbacks: ViewerCallbacks;
@@ -335,7 +337,12 @@ export class NeoCadViewer {
 		}
 	}
 
-	async mount(container: HTMLElement): Promise<void> {
+	mount(container: HTMLElement): Promise<void> {
+		this.montagem = this.montar(container);
+		return this.montagem;
+	}
+
+	private async montar(container: HTMLElement): Promise<void> {
 		await this.destroy();
 		container.innerHTML = '';
 
@@ -390,6 +397,11 @@ export class NeoCadViewer {
 	}
 
 	async openDocument(payload: CadDocumentPayload, mode: CadOpenMode = 'write'): Promise<boolean> {
+		if (this.docManager == null && this.montagem != null) {
+			// O arquivo chegou antes de o upstream terminar de montar (o menu não espera).
+			await this.montagem.catch(() => undefined);
+		}
+
 		if (this.docManager == null) {
 			throw new Error('Viewer CAD ainda não foi inicializado.');
 		}

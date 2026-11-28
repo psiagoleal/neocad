@@ -52,14 +52,16 @@
 	}
 
 	.file-tab {
-		padding: 0.35rem 0.9rem;
+		padding: 0.15rem 0.8rem;
+		line-height: 1.3;
 		border: 1px solid transparent;
 		border-bottom: none;
 		border-radius: var(--radius-sm, 4px) var(--radius-sm, 4px) 0 0;
 		background: var(--color-surface-muted);
 		color: var(--color-text-soft);
 		font: inherit;
-		font-size: 0.85rem;
+		font-size: 0.8rem;
+		font-weight: 500;
 		white-space: nowrap;
 		cursor: pointer;
 	}

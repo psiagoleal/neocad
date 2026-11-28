@@ -139,6 +139,12 @@ async function pixel(page: Page, x: number, y: number) {
 	};
 }
 
+/** `Exibir > Ajustar vista ao desenho`: o que se desenhou fora da vista entra nela. */
+async function ajustarVista(page: Page) {
+	await page.getByRole('button', { name: 'Exibir' }).click();
+	await page.getByRole('button', { name: 'Ajustar vista ao desenho' }).click();
+}
+
 async function clicarNoDesenho(page: Page, x: number, y: number) {
 	const p = await pixel(page, x, y);
 	await page.mouse.click(p.x, p.y);
@@ -286,6 +292,7 @@ test('FILLET e CHAMFER: dois cliques ligam os objetos pelo kernel (F1–F3)', as
 	// Duas retas perpendiculares que não se tocam, à direita da fixture.
 	await digitar(page, 'L', '150,0', '150,40', '', 'L', '160,50', '200,50', '');
 	await expect(tela).toHaveAttribute('data-entidades', '4');
+	await ajustarVista(page);
 
 	await digitar(page, 'CONCORD', 'R', '5');
 	await expect(linha).toHaveAttribute('data-prompt', 'Selecione o primeiro objeto ou [Raio]:');
@@ -297,6 +304,7 @@ test('FILLET e CHAMFER: dois cliques ligam os objetos pelo kernel (F1–F3)', as
 	await expect(linha).toHaveAttribute('data-prompt', LIVRE);
 
 	await digitar(page, 'L', '250,0', '250,40', '', 'L', '260,50', '300,50', '');
+	await ajustarVista(page);
 	await digitar(page, 'CHA', 'D', '5', '5');
 	await clicarNoDesenho(page, 250, 20);
 	await clicarNoDesenho(page, 280, 50);

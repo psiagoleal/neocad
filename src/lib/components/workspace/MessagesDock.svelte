@@ -5,12 +5,10 @@
 	type MessagesDockProps = {
 		notifications: CadViewerMessage[];
 		isVisible: boolean;
-		unreadMessages: number;
-		onOpen: () => void;
 		onClose: () => void;
 	};
 
-	let { notifications, isVisible, unreadMessages, onOpen, onClose }: MessagesDockProps = $props();
+	let { notifications, isVisible, onClose }: MessagesDockProps = $props();
 </script>
 
 <section class:is-visible={isVisible} class="messages-dock card-panel">
@@ -35,12 +33,3 @@
 		<p class="empty-copy">As mensagens do viewer e do fluxo de abertura aparecerão aqui.</p>
 	{/if}
 </section>
-
-{#if !isVisible}
-	<button class="messages-fab" type="button" onclick={onOpen}>
-		Mensagens
-		{#if unreadMessages > 0}
-			<span class="badge">{unreadMessages}</span>
-		{/if}
-	</button>
-{/if}

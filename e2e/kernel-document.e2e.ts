@@ -72,7 +72,7 @@ test('entidade não modelada é reportada sem impedir a abertura', async ({ page
 	await expect(mensagem).toContainText('não representada(s)');
 
 	// O upstream continua desenhando o arquivo inteiro.
-	await expect(page.getByRole('button', { name: 'Fundo escuro' })).toBeVisible();
+	await expect(page.locator('.viewer-container canvas').first()).toBeVisible();
 });
 
 test('o menu Editar reflete o histórico zerado logo após a abertura', async ({ page }) => {

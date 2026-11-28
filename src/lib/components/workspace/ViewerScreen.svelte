@@ -1,7 +1,6 @@
 <!-- Caminho relativo: src/lib/components/workspace/ViewerScreen.svelte -->
 <script lang="ts">
 	import ViewerDropzone from '$lib/components/workspace/ViewerDropzone.svelte';
-	import ViewerToolbar from '$lib/components/workspace/ViewerToolbar.svelte';
 	import CommandLine from '$lib/components/workspace/CommandLine.svelte';
 	import type { DocumentoDosComandos, Escolha } from '$lib/command-line/motor';
 	import type { CadEntityId, CadPoint } from '$lib/types/cad';
@@ -12,13 +11,8 @@
 		currentDocument: CadViewerDocumentState | null;
 		backgroundTheme: 'light' | 'dark';
 		progress: CadViewerProgressState | null;
-		isViewerReady: boolean;
-		isOpening: boolean;
 		isDragActive: boolean;
 		isTauriRuntime: boolean;
-		onOpenDrawing: () => void | Promise<void>;
-		onFitView: () => void;
-		onToggleBackground: () => void;
 		onDragEnter: (event: DragEvent) => void;
 		onDragOver: (event: DragEvent) => void;
 		onDragLeave: (event: DragEvent) => void;
@@ -42,13 +36,8 @@
 		currentDocument,
 		backgroundTheme,
 		progress,
-		isViewerReady,
-		isOpening,
 		isDragActive,
 		isTauriRuntime,
-		onOpenDrawing,
-		onFitView,
-		onToggleBackground,
 		onDragEnter,
 		onDragOver,
 		onDragLeave,
@@ -68,34 +57,7 @@
 	}: ViewerScreenProps = $props();
 </script>
 
-<section class="viewer-frame card-panel viewer-focus-frame">
-	<header class="viewer-header compact-header viewer-heading-row">
-		<div>
-			<p class="eyebrow">Canvas CAD</p>
-			<h2>{currentDocument?.docTitle ?? 'Área principal de visualização'}</h2>
-		</div>
-
-		<ViewerToolbar
-			hasDocument={currentDocument != null}
-			{backgroundTheme}
-			{isViewerReady}
-			{isOpening}
-			{onOpenDrawing}
-			{onFitView}
-			{onToggleBackground}
-		/>
-	</header>
-
-	{#if progress}
-		<div class="viewer-status-row">
-			<div class="progress-pill viewer-progress-pill">
-				<span class="label">Carregamento</span>
-				<strong>{progress.percentage.toFixed(0)}%</strong>
-				<span>{progress.stage}{progress.subStage ? ` / ${progress.subStage}` : ''}</span>
-			</div>
-		</div>
-	{/if}
-
+<section class="viewer-frame">
 	<ViewerDropzone
 		{currentDocument}
 		{isDragActive}
@@ -111,6 +73,12 @@
 		{onKernelScreenError}
 	/>
 
+	{#if progress}
+		<div class="viewer-progress" role="status" aria-label="Carregamento">
+			<strong>{progress.percentage.toFixed(0)}%</strong>
+			<span>{progress.stage}{progress.subStage ? ` / ${progress.subStage}` : ''}</span>
+		</div>
+	{/if}
 	<CommandLine
 		documento={commandDocument}
 		aposEditar={onCommandEdit}
