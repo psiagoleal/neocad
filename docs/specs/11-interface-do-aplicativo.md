@@ -5,7 +5,7 @@
 - **Estado:** Parcial, com critérios para: abertura no desenho novo e aba `Início`
   (I1–I4, 2026-11-04); casca compacta (I5–I8, 2026-11-28); linha de comando flutuante e
   abas de espaço embaixo (I9–I12); barra de menus clássica (I13–I16, 2026-12-29); tema
-  (I17–I20, 2026-12-29). Os demais itens ganham critérios quando o ticket abrir.
+  (I17–I20, 2026-12-29); barra de status (I21–I23, 2026-12-29). Os demais itens ganham critérios quando o ticket abrir.
 - **Fase:** UI/UX · **ADRs:** 0007, 0008 · **Relacionadas:** 07, 08, 10
 
 ## Problema e resultado esperado
@@ -129,9 +129,24 @@ desenho juntos; não há fundo separado. As cores ficam em variáveis de CSS
 (`src/lib/styles/tokens.css`), uma tabela por tema, e o tema mostrado fica no atributo
 `data-tema` do elemento `html`.
 
-| id  | critério                                                                                                                                                                                                                                                                | prova                                          |
-| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
-| I17 | QUANDO o NeoCAD abre sem tema gravado, a interface DEVE estar no tema escuro (`data-tema="escuro"`, fundo da página cinza, sem matiz azul) e o fundo do desenho DEVE ser `rgb(33, 40, 48)`.                                                                             | `pnpm test:e2e home`                           |
-| I18 | `Exibir` DEVE ter o item `Tema claro`, marcado (`aria-checked`) quando o claro está à mostra. QUANDO o usuário o escolhe, a interface e o fundo do desenho DEVEM passar ao outro tema juntos, sem reabrir o desenho.                                                    | `pnpm test:e2e home`                           |
-| I19 | QUANDO o NeoCAD abre de novo, o tema DEVE ser o último escolhido, como o modo decimal (spec 10, D10). SE o gravado não puder ser lido ou não for um tema, ENTÃO o tema DEVE ser o escuro; SE não houver onde gravar, ENTÃO a escolha DEVE valer só na sessão, sem erro. | `pnpm test preferencias`; `pnpm test:e2e home` |
-| I20 | Nos dois temas, o texto da barra de menus, dos itens de menu abertos, das abas, da linha de comando (prompt, entrada e histórico, sobre o fundo do desenho) e da tela `Início` DEVE ter contraste de ao menos 4,5:1 com o fundo atrás dele (WCAG 2.1 AA, texto normal). | `pnpm test:e2e home`                           |
+| id  | critério                                                                                                                                                                                                                                                                                    | prova                                          |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| I17 | QUANDO o NeoCAD abre sem tema gravado, a interface DEVE estar no tema escuro (`data-tema="escuro"`, fundo da página cinza, sem matiz azul) e o fundo do desenho DEVE ser `rgb(33, 40, 48)`.                                                                                                 | `pnpm test:e2e home`                           |
+| I18 | `Exibir` DEVE ter o item `Tema claro`, marcado (`aria-checked`) quando o claro está à mostra. QUANDO o usuário o escolhe, a interface e o fundo do desenho DEVEM passar ao outro tema juntos, sem reabrir o desenho.                                                                        | `pnpm test:e2e home`                           |
+| I19 | QUANDO o NeoCAD abre de novo, o tema DEVE ser o último escolhido, como o modo decimal (spec 10, D10). SE o gravado não puder ser lido ou não for um tema, ENTÃO o tema DEVE ser o escuro; SE não houver onde gravar, ENTÃO a escolha DEVE valer só na sessão, sem erro.                     | `pnpm test preferencias`; `pnpm test:e2e home` |
+| I20 | Nos dois temas, o texto da barra de menus, dos itens de menu abertos, das abas, da barra de status, da linha de comando (prompt, entrada e histórico, sobre o fundo do desenho) e da tela `Início` DEVE ter contraste de ao menos 4,5:1 com o fundo atrás dele (WCAG 2.1 AA, texto normal). | `pnpm test:e2e home`                           |
+
+## Critérios de aceite (EARS) — barra de status
+
+Como no AutoCAD desde 2015, a barra de status divide a linha com as abas de espaço: as
+abas à esquerda, a barra à direita. Ela só mostra o que o NeoCAD já faz: as coordenadas
+do cursor e a alternância `Snap ao objeto` (o nome do botão e o F3 confirmados na ajuda
+oficial em português, 2026-12-29). Grade, ortogonal e polar entram quando existirem. As
+coordenadas têm 4 casas decimais, a precisão padrão das unidades do AutoCAD. A escolha do
+snap vale na sessão; lembrar entre sessões fica para quando houver a caixa de opções.
+
+| id  | critério                                                                                                                                                                                                                                                                                                         | prova                                              |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| I21 | ENQUANTO a aba do desenho está à mostra, a barra de status DEVE ficar na faixa abaixo do desenho, à direita das abas de espaço, sem que a faixa passe de 24 px nem que a altura da área de desenho mude.                                                                                                         | `pnpm test:e2e home`                               |
+| I22 | QUANDO o cursor se move sobre o desenho, a barra DEVE mostrar as coordenadas do ponto sob ele no espaço mostrado, com 4 casas decimais: `x, y` no modo de ponto e `x; y`, com vírgula decimal, no modo de vírgula (spec 10, D9); QUANDO o cursor sai do desenho, o último valor DEVE ficar.                      | `pnpm test pontos`; `pnpm test:e2e home`           |
+| I23 | A barra DEVE ter o botão `Snap ao objeto`, ligado ao abrir (`aria-pressed="true"`); clicar nele ou teclar F3, também com o foco na linha de comando, DEVE alternar. ENQUANTO desligado, o cursor NÃO DEVE prender a pontos notáveis (sem marcador) e o clique que pede ponto DEVE entregar o ponto sob o cursor. | `pnpm test:e2e command-line`; `pnpm test:e2e home` |

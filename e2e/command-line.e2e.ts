@@ -347,6 +347,39 @@ test('LINE pelos cliques, prendendo nos pontos notáveis (P1, P2)', async ({ pag
 	await expect(tela).toHaveAttribute('data-clique', 'selecao');
 });
 
+test('com o Snap ao objeto desligado (F3), o clique dá o ponto sob o cursor (spec 11, I23)', async ({
+	page
+}) => {
+	test.setTimeout(60_000);
+	const { linha, tela } = await abrir(page);
+	const snap = page.getByRole('button', { name: 'Snap ao objeto' });
+	await expect(snap).toHaveAttribute('aria-pressed', 'true');
+	await linha.focus();
+	await page.keyboard.press('F3');
+	await expect(snap).toHaveAttribute('aria-pressed', 'false');
+
+	await digitar(page, 'L');
+	await expect(tela).toHaveAttribute('data-clique', 'ponto');
+	// Perto da ponta (100, 100) da LINE da fixture: ligado, prenderia nela (P2).
+	const perto = await pixel(page, 99, 101);
+	await page.mouse.move(perto.x, perto.y);
+	await page.mouse.move(perto.x + 1, perto.y);
+	await expect(tela).toHaveAttribute('data-prendimento', '');
+	await page.mouse.click(perto.x + 1, perto.y);
+	await expect(linha).toHaveAttribute('data-prompt', 'Especifique o próximo ponto ou [Desfazer]:');
+	const historico = page.getByRole('log', { name: 'Histórico de comandos' });
+	await expect(historico).toContainText('Especifique o primeiro ponto:');
+	await expect(historico).not.toContainText('Especifique o primeiro ponto: 100,100');
+
+	// Ligado de novo pelo botão, volta a prender.
+	await snap.click();
+	await expect(snap).toHaveAttribute('aria-pressed', 'true');
+	const outra = await pixel(page, 99, 101);
+	await page.mouse.move(outra.x, outra.y);
+	await page.mouse.move(outra.x + 1, outra.y);
+	await expect(tela).toHaveAttribute('data-prendimento', 'endpoint 100 100');
+});
+
 test('clique em entidade só do upstream: "entidade ainda não editável" (V7)', async ({ page }) => {
 	test.setTimeout(60_000);
 	await page.goto('/');

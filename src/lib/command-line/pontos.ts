@@ -108,3 +108,15 @@ export function formatarPonto(ponto: CadPoint): string {
 export function formatosDePonto(): string {
 	return modo === 'virgula' ? 'x;y, @dx;dy, d<a ou @d<a' : 'x,y, @dx,dy, d<a ou @d<a';
 }
+
+/** As coordenadas da barra de status, com 4 casas, no decimal do modo (spec 11, I22). */
+export function formatarCoordenadas(ponto: CadPoint): string {
+	const casas = (n: number) => {
+		const texto = n.toFixed(4);
+		// O que arredonda a zero sai sem sinal: `-0.0000` não diz nada a quem lê.
+		const semSinal = /^-0\.0+$/.test(texto) ? texto.slice(1) : texto;
+		return modo === 'virgula' ? semSinal.replace('.', ',') : semSinal;
+	};
+	const separador = modo === 'virgula' ? '; ' : ', ';
+	return `${casas(ponto.x)}${separador}${casas(ponto.y)}`;
+}

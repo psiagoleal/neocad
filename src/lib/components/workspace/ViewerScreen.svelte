@@ -2,6 +2,8 @@
 <script lang="ts">
 	import ViewerDropzone from '$lib/components/workspace/ViewerDropzone.svelte';
 	import CommandLine from '$lib/components/workspace/CommandLine.svelte';
+	import StatusBar from '$lib/components/workspace/StatusBar.svelte';
+	import { formatarCoordenadas } from '$lib/command-line/pontos';
 	import type { DocumentoDosComandos, Escolha } from '$lib/command-line/motor';
 	import type { CadEntityId, CadPoint } from '$lib/types/cad';
 	import type { CadViewerDocumentState, CadViewerProgressState } from '$lib/types/cad';
@@ -62,13 +64,35 @@
 	let espacos: string[] = $state([]);
 	let espacoAtual = $state('');
 
+	let quadro: HTMLElement | null = $state(null);
+	let coordenadas = $state(formatarCoordenadas({ x: 0, y: 0 }));
+	let snap = $state(true);
+
 	function aoProntaATela(pronta: TelaDoKernel): void {
 		tela = pronta;
+		pronta.seguirCursor((ponto) => (coordenadas = formatarCoordenadas(ponto)));
+		pronta.definirSnap(snap);
 		onKernelScreenReady(pronta);
+	}
+
+	function alternarSnap(): void {
+		snap = !snap;
+		tela?.definirSnap(snap);
+	}
+
+	/** F3 alterna o snap, como no AutoCAD, onde estiver o foco, com o desenho à mostra (I23). */
+	function aoTeclar(evento: KeyboardEvent): void {
+		if (evento.key !== 'F3' || evento.ctrlKey || evento.altKey || evento.metaKey) return;
+		if (quadro == null || quadro.closest('[aria-hidden="true"]') != null) return;
+		if (document.querySelector('[role="dialog"], dialog[open]') != null) return;
+		evento.preventDefault();
+		alternarSnap();
 	}
 </script>
 
-<section class="viewer-frame">
+<svelte:window onkeydown={aoTeclar} />
+
+<section class="viewer-frame" bind:this={quadro}>
 	<div class="drawing-area">
 		<ViewerDropzone
 			{currentDocument}
@@ -108,7 +132,7 @@
 		/>
 	</div>
 
-	<!-- Abaixo do desenho, como no AutoCAD (spec 11, I12); a barra de status vem para cá. -->
+	<!-- Abaixo do desenho, como no AutoCAD: as abas de espaço (I12) e a barra de status (I21). -->
 	<div class="space-strip">
 		{#if isKernelScreenVisible && espacos.length > 0}
 			<div class="space-tabs" role="tablist" aria-label="Espaços do desenho">
@@ -123,6 +147,9 @@
 					</button>
 				{/each}
 			</div>
+		{/if}
+		{#if isKernelScreenVisible}
+			<StatusBar {coordenadas} {snap} onToggleSnap={alternarSnap} />
 		{/if}
 	</div>
 </section>

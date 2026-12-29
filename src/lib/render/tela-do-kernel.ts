@@ -121,6 +121,10 @@ export class TelaDoKernel {
 	private prendimento: CadSnap | null = null;
 	/** Onde está o cursor, em coordenadas do desenho, enquanto a janela está aberta. */
 	private cursor: { x: number; y: number } | null = null;
+	/** Com o snap ao objeto desligado, o cursor não prende (spec 11, I23). */
+	private snap = true;
+	/** Quem quer saber onde está o cursor, no desenho (spec 11, I22). */
+	private aoCursor: ((ponto: CadPoint) => void) | null = null;
 	/** Quem desenha por baixo o que o kernel não modela (o upstream) e segue a vista. */
 	private aoMudarVista: AoMudarVista | null = null;
 	private readonly observador: ResizeObserver | null;
@@ -296,6 +300,19 @@ export class TelaDoKernel {
 		consulta: ((ponto: CadPoint, raioPx: number) => string | null) | null
 	): void {
 		this.consultaNaoModelado = consulta;
+	}
+
+	/** Liga ou desliga o snap ao objeto (spec 11, I23); desligado, o marcador some. */
+	definirSnap(ligado: boolean): void {
+		this.snap = ligado;
+		if (!ligado) this.prendimento = null;
+		this.atualizarMarcador();
+		this.pedirQuadro();
+	}
+
+	/** Quem recebe o ponto do desenho sob o cursor a cada movimento (spec 11, I22). */
+	seguirCursor(aoCursor: ((ponto: CadPoint) => void) | null): void {
+		this.aoCursor = aoCursor;
 	}
 
 	/** Para onde vai o aviso do clique em entidade não editável, no modo de seleção (V7). */
@@ -503,7 +520,7 @@ export class TelaDoKernel {
 	/** O ponto notável ao alcance do ponto, no espaço mostrado. */
 	private prender(ponto: CadPoint): CadSnap | null {
 		const documento = this.documento;
-		if (documento == null || this.espaco === '') return null;
+		if (!this.snap || documento == null || this.espaco === '') return null;
 		return documento.snapOnScreen(
 			this.espaco,
 			ponto,
@@ -637,6 +654,7 @@ export class TelaDoKernel {
 	}
 
 	private aoMover(e: PointerEvent): void {
+		this.aoCursor?.(this.pontoDoDesenho(e));
 		if (this.aoApontar != null) {
 			this.prendimento = this.prender(this.pontoDoDesenho(e));
 			this.atualizarMarcador();

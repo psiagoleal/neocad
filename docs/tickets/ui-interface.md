@@ -237,6 +237,17 @@ o tema, a barra de status, a barra de ferramentas e, por último, a faixa de op�
 - **Critério de aceite:** critérios EARS na spec 11.
 - **Fora de escopo:** grade, ortogonal e polar, que ainda não existem.
 - **Depende de:** MT-UI-09.
+- **Resultado (2026-12-29):** critérios I21–I23 na spec 11. A barra de status
+  (`StatusBar.svelte`) divide a faixa de baixo com as abas de espaço, à direita, como no
+  AutoCAD desde 2015, sem passar de 24 px. Mostra as coordenadas do cursor no espaço
+  mostrado, com 4 casas (`formatarCoordenadas` em `pontos.ts`; `x, y` ou `x; y` com
+  vírgula decimal; o que arredonda a zero sai sem sinal), e guarda a última quando o
+  cursor sai. O botão `Snap ao objeto` (nome e F3 confirmados na ajuda oficial em
+  português) começa ligado; desligado, `TelaDoKernel.definirSnap` tira o marcador e o
+  clique dá o ponto sob o cursor. F3 vale com o foco em qualquer lugar, menos com a aba
+  `Início` ou um diálogo à mostra. A escolha vale na sessão. O contraste do I20 passou a
+  medir também a barra. O AutoCAD ecoa a troca do F3 na linha de comando; o texto em
+  português não foi confirmado e o eco ficou de fora.
 
 ### MT-UI-13: Barra de ferramentas Desenhar e Modificar
 

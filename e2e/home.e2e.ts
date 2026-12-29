@@ -11,6 +11,7 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 import { contrastes } from './contraste';
+import { pixel } from './vista';
 
 const LIVRE = 'Comando:';
 
@@ -510,7 +511,7 @@ test.describe('tema (I17–I20)', () => {
 			await page.getByRole('button', { name: 'Exibir', exact: true }).click();
 			const menus = await contrastes(
 				page,
-				'.top-menu .menu-trigger, .menu-dropdown .menu-item, [role="tab"]',
+				'.top-menu .menu-trigger, .menu-dropdown .menu-item, [role="tab"], .status-bar span, .status-bar button',
 				desenho
 			);
 			await page.keyboard.press('Escape');
@@ -526,4 +527,65 @@ test.describe('tema (I17–I20)', () => {
 			expect(medidos.filter((m) => m.razao < 4.5)).toEqual([]);
 		});
 	}
+});
+
+test.describe('barra de status (I21–I23)', () => {
+	const coordenadas = (page: Page) => page.getByRole('status', { name: 'Coordenadas do cursor' });
+
+	test('fica na faixa de baixo, à direita das abas de espaço (I21)', async ({ page }) => {
+		await page.goto('/');
+		await expect(page.locator('canvas[data-tela="kernel"]')).toBeVisible();
+		const faixa = page.locator('.space-strip');
+		const barra = page.getByRole('toolbar', { name: 'Barra de status' });
+		await expect(barra).toBeVisible();
+		const [caixaFaixa, caixaBarra, caixaModelo] = await Promise.all([
+			faixa.boundingBox(),
+			barra.boundingBox(),
+			page.getByRole('tab', { name: 'Model' }).boundingBox()
+		]);
+		expect(caixaFaixa!.height).toBeLessThanOrEqual(24);
+		expect(caixaBarra!.y).toBeGreaterThanOrEqual(caixaFaixa!.y - 0.5);
+		expect(caixaBarra!.y + caixaBarra!.height).toBeLessThanOrEqual(
+			caixaFaixa!.y + caixaFaixa!.height + 0.5
+		);
+		expect(caixaBarra!.x).toBeGreaterThan(caixaModelo!.x + caixaModelo!.width);
+	});
+
+	test('mostra as coordenadas do cursor, no decimal do modo, e guarda a última (I22)', async ({
+		page
+	}) => {
+		await page.goto('/');
+		const tela = page.locator('canvas[data-tela="kernel"]');
+		await expect(tela).toBeVisible();
+		const escala = Number(((await tela.getAttribute('data-vista')) ?? '').split(' ')[2]);
+
+		const p = await pixel(page, 10, 20);
+		await page.mouse.move(p.x, p.y);
+		await expect(coordenadas(page)).toHaveText(/^-?\d+\.\d{4}, -?\d+\.\d{4}$/);
+		const [x, y] = ((await coordenadas(page).textContent()) ?? '').split(', ').map(Number);
+		expect(Math.abs(x - 10)).toBeLessThanOrEqual(1 / escala + 1e-4);
+		expect(Math.abs(y - 20)).toBeLessThanOrEqual(1 / escala + 1e-4);
+
+		// Fora do desenho, o último valor fica.
+		const antes = await coordenadas(page).textContent();
+		await page.mouse.move(5, 5);
+		await expect(coordenadas(page)).toHaveText(antes ?? '');
+
+		await page.getByRole('button', { name: 'Exibir', exact: true }).click();
+		await page.getByRole('menuitemcheckbox', { name: 'Vírgula decimal' }).click();
+		await page.mouse.move(p.x, p.y);
+		await expect(coordenadas(page)).toHaveText(/^-?\d+,\d{4}; -?\d+,\d{4}$/);
+	});
+
+	test('Snap ao objeto começa ligado e alterna pelo botão e pelo F3 (I23)', async ({ page }) => {
+		await page.goto('/');
+		await expect(page.locator('canvas[data-tela="kernel"]')).toBeVisible();
+		const snap = page.getByRole('button', { name: 'Snap ao objeto' });
+		await expect(snap).toHaveAttribute('aria-pressed', 'true');
+		await snap.click();
+		await expect(snap).toHaveAttribute('aria-pressed', 'false');
+		await page.getByRole('textbox', { name: 'Linha de comando' }).focus();
+		await page.keyboard.press('F3');
+		await expect(snap).toHaveAttribute('aria-pressed', 'true');
+	});
 });

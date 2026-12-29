@@ -37,8 +37,6 @@ UI começa pelo que não depende de KV.
       N1 no app empacotado: 100 mil abrem em ~7 s no WebKitGTK.
 - [ ] [MT-KV-15b](tickets/kv-kernel-e-o-que-se-ve.md#mt-kv-15b-verificação-na-nvidia-windows) —
       verificação na NVIDIA, Windows — bloqueado por máquina Windows com NVIDIA.
-- [ ] [MT-UI-12](tickets/ui-interface.md#mt-ui-12-barra-de-status-com-coordenadas) —
-      barra de status com coordenadas.
 - [ ] [MT-UI-13](tickets/ui-interface.md#mt-ui-13-barra-de-ferramentas-desenhar-e-modificar) —
       barra de ferramentas Desenhar e Modificar.
 - [ ] [MT-UI-14](tickets/ui-interface.md#mt-ui-14-faixa-de-opções-e-alternância-com-os-menus) —
@@ -56,6 +54,8 @@ UI começa pelo que não depende de KV.
 
 ## Concluídos
 
+- [x] [MT-UI-12](tickets/ui-interface.md#mt-ui-12-barra-de-status-com-coordenadas) —
+      barra de status com coordenadas e `Snap ao objeto` (F3).
 - [x] [MT-UI-11](tickets/ui-interface.md#mt-ui-11-tema-escuro-por-padrão) —
       tema escuro cinza por padrão, com o claro em `Exibir`.
 - [x] [MT-UI-10](tickets/ui-interface.md#mt-ui-10-barra-de-menus-clássica) —

@@ -8,7 +8,7 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { lerPonto } from './pontos';
+import { definirModoDecimal, formatarCoordenadas, lerPonto } from './pontos';
 
 const ponto = (texto: string, anterior: { x: number; y: number } | null = null) => {
 	const r = lerPonto(texto, anterior);
@@ -66,5 +66,22 @@ describe('lerPonto: o que não é ponto (D3)', () => {
 	it('relativo sem ponto anterior', () => {
 		expect(ponto('@1,1', null)).toBe('sem-anterior');
 		expect(ponto('@1<0', null)).toBe('sem-anterior');
+	});
+});
+
+describe('formatarCoordenadas (spec 11, I22)', () => {
+	it('4 casas decimais, separadas por vírgula, no modo de ponto', () => {
+		definirModoDecimal('ponto');
+		expect(formatarCoordenadas({ x: 12.3, y: -0.00004 })).toBe('12.3000, 0.0000');
+		expect(formatarCoordenadas({ x: 1234.56789, y: 7 })).toBe('1234.5679, 7.0000');
+	});
+
+	it('vírgula decimal e ponto e vírgula no modo de vírgula (D9)', () => {
+		definirModoDecimal('virgula');
+		try {
+			expect(formatarCoordenadas({ x: 12.3, y: 7 })).toBe('12,3000; 7,0000');
+		} finally {
+			definirModoDecimal('ponto');
+		}
 	});
 });
