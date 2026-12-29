@@ -9,14 +9,14 @@
 		dark: boolean;
 		onReady: (tela: TelaDoKernel) => void;
 		onError: (message: string) => void;
+		/** Os espaços do desenho e o mostrado; as abas ficam na faixa abaixo (spec 11, I12). */
+		onSpacesChange: (espacos: string[], atual: string) => void;
 	};
 
-	let { visible, dark, onReady, onError }: KernelScreenProps = $props();
+	let { visible, dark, onReady, onError, onSpacesChange }: KernelScreenProps = $props();
 
 	let canvas: HTMLCanvasElement | null = $state(null);
 	let tela: TelaDoKernel | null = $state(null);
-	let espacos: string[] = $state([]);
-	let atual = $state('');
 
 	onMount(() => {
 		if (canvas == null) return;
@@ -24,10 +24,7 @@
 		try {
 			tela = new TelaDoKernel(canvas, {
 				escuro: dark,
-				aoMudarEspacos: (lista, espaco) => {
-					espacos = lista;
-					atual = espaco;
-				}
+				aoMudarEspacos: (lista, espaco) => onSpacesChange(lista, espaco)
 			});
 			onReady(tela);
 		} catch (error) {
@@ -44,21 +41,6 @@
 
 <div class="kernel-screen" class:kernel-screen-visible={visible}>
 	<canvas bind:this={canvas} data-tela="kernel" aria-label="Desenho"></canvas>
-
-	{#if visible && espacos.length > 1}
-		<div class="kernel-screen-tabs" role="tablist" aria-label="Espaços do desenho">
-			{#each espacos as espaco (espaco)}
-				<button
-					type="button"
-					role="tab"
-					aria-selected={espaco === atual}
-					onclick={() => tela?.mostrarEspaco(espaco)}
-				>
-					{espaco}
-				</button>
-			{/each}
-		</div>
-	{/if}
 </div>
 
 <style>
@@ -81,29 +63,5 @@
 		width: 100%;
 		height: 100%;
 		touch-action: none;
-	}
-
-	.kernel-screen-tabs {
-		position: absolute;
-		left: 0.5rem;
-		bottom: 0.5rem;
-		display: flex;
-		gap: 0.25rem;
-	}
-
-	.kernel-screen-tabs button {
-		padding: 0.2rem 0.6rem;
-		border: 1px solid var(--color-border);
-		border-radius: var(--radius-sm, 4px);
-		background: rgba(8, 17, 33, 0.85);
-		color: #cfddf8;
-		font: inherit;
-		font-size: 0.8rem;
-		cursor: pointer;
-	}
-
-	.kernel-screen-tabs button[aria-selected='true'] {
-		background: #1d3b66;
-		color: #fff;
 	}
 </style>

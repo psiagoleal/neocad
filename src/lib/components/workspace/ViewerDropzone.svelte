@@ -18,6 +18,7 @@
 		isDark: boolean;
 		onKernelScreenReady: (tela: TelaDoKernel) => void;
 		onKernelScreenError: (message: string) => void;
+		onKernelSpacesChange: (espacos: string[], atual: string) => void;
 	};
 
 	let {
@@ -32,7 +33,8 @@
 		isKernelScreenVisible,
 		isDark,
 		onKernelScreenReady,
-		onKernelScreenError
+		onKernelScreenError,
+		onKernelSpacesChange
 	}: ViewerDropzoneProps = $props();
 
 	let viewerElement: HTMLDivElement | null = $state(null);
@@ -61,6 +63,7 @@
 		dark={isDark}
 		onReady={onKernelScreenReady}
 		onError={onKernelScreenError}
+		onSpacesChange={onKernelSpacesChange}
 	/>
 
 	{#if !currentDocument && !isKernelScreenVisible}

@@ -55,38 +55,121 @@
 		setPointMode,
 		setUneditableNotice
 	}: ViewerScreenProps = $props();
+
+	let tela: TelaDoKernel | null = null;
+	let espacos: string[] = $state([]);
+	let espacoAtual = $state('');
+
+	function aoProntaATela(pronta: TelaDoKernel): void {
+		tela = pronta;
+		onKernelScreenReady(pronta);
+	}
 </script>
 
 <section class="viewer-frame">
-	<ViewerDropzone
-		{currentDocument}
-		{isDragActive}
-		{isTauriRuntime}
-		{onDragEnter}
-		{onDragOver}
-		{onDragLeave}
-		{onDrop}
-		onHostReady={onViewerHostReady}
-		{isKernelScreenVisible}
-		isDark={backgroundTheme === 'dark'}
-		{onKernelScreenReady}
-		{onKernelScreenError}
-	/>
+	<div class="drawing-area">
+		<ViewerDropzone
+			{currentDocument}
+			{isDragActive}
+			{isTauriRuntime}
+			{onDragEnter}
+			{onDragOver}
+			{onDragLeave}
+			{onDrop}
+			onHostReady={onViewerHostReady}
+			{isKernelScreenVisible}
+			isDark={backgroundTheme === 'dark'}
+			onKernelScreenReady={aoProntaATela}
+			{onKernelScreenError}
+			onKernelSpacesChange={(lista, atual) => {
+				espacos = lista;
+				espacoAtual = atual;
+			}}
+		/>
 
-	{#if progress}
-		<div class="viewer-progress" role="status" aria-label="Carregamento">
-			<strong>{progress.percentage.toFixed(0)}%</strong>
-			<span>{progress.stage}{progress.subStage ? ` / ${progress.subStage}` : ''}</span>
-		</div>
-	{/if}
-	<CommandLine
-		documento={commandDocument}
-		aposEditar={onCommandEdit}
-		esvaziarSelecao={onClearSelection}
-		selecionados={selectedEntities}
-		todas={allEntities}
-		definirEscolha={setChoiceMode}
-		definirPonto={setPointMode}
-		definirAvisoNaoEditavel={setUneditableNotice}
-	/>
+		{#if progress}
+			<div class="viewer-progress" role="status" aria-label="Carregamento">
+				<strong>{progress.percentage.toFixed(0)}%</strong>
+				<span>{progress.stage}{progress.subStage ? ` / ${progress.subStage}` : ''}</span>
+			</div>
+		{/if}
+		<CommandLine
+			documento={commandDocument}
+			aposEditar={onCommandEdit}
+			esvaziarSelecao={onClearSelection}
+			selecionados={selectedEntities}
+			todas={allEntities}
+			definirEscolha={setChoiceMode}
+			definirPonto={setPointMode}
+			definirAvisoNaoEditavel={setUneditableNotice}
+		/>
+	</div>
+
+	<!-- Abaixo do desenho, como no AutoCAD (spec 11, I12); a barra de status vem para cá. -->
+	<div class="space-strip">
+		{#if isKernelScreenVisible && espacos.length > 0}
+			<div class="space-tabs" role="tablist" aria-label="Espaços do desenho">
+				{#each espacos as espaco (espaco)}
+					<button
+						type="button"
+						role="tab"
+						aria-selected={espaco === espacoAtual}
+						onclick={() => tela?.mostrarEspaco(espaco)}
+					>
+						{espaco}
+					</button>
+				{/each}
+			</div>
+		{/if}
+	</div>
 </section>
+
+<style>
+	.drawing-area {
+		/* A linha de comando e o progresso flutuam aqui dentro (spec 11, I8, I9). */
+		position: relative;
+		display: flex;
+		flex: 1 1 auto;
+		flex-direction: column;
+		min-height: 0;
+	}
+
+	.space-strip {
+		display: flex;
+		flex: 0 0 auto;
+		align-items: stretch;
+		height: 24px;
+		padding: 0 0.4rem;
+		border-top: 1px solid var(--color-border);
+		background: var(--color-surface-muted);
+	}
+
+	.space-tabs {
+		display: flex;
+		gap: 1px;
+		min-width: 0;
+		overflow-x: auto;
+	}
+
+	.space-tabs button {
+		padding: 0 0.7rem;
+		border: none;
+		border-top: 2px solid transparent;
+		background: none;
+		color: var(--color-text-soft);
+		font: inherit;
+		font-size: 0.78rem;
+		white-space: nowrap;
+		cursor: pointer;
+	}
+
+	.space-tabs button:hover {
+		color: var(--color-text);
+	}
+
+	.space-tabs button[aria-selected='true'] {
+		border-top-color: #6ea8ff;
+		background: var(--color-surface-strong);
+		color: var(--color-text);
+	}
+</style>

@@ -3,7 +3,8 @@
 # 11 — Interface do aplicativo
 
 - **Estado:** Parcial. Abertura no desenho novo e aba `Início` (I1–I4, 2026-11-04) e
-  casca compacta (I5–I8, 2026-11-28) com critérios; os demais itens fecham os seus
+  casca compacta (I5–I8, 2026-11-28) e linha de comando flutuante com as abas de espaço
+  embaixo (I9–I12, 2026-12-29) com critérios; os demais itens fecham os seus
   quando o ticket abrir.
 - **Fase:** UI/UX · **ADRs:** 0007, 0008 · **Relacionadas:** 07, 08, 10
 
@@ -84,3 +85,17 @@ mais uns 60 px. A linha de comando, ainda encaixada embaixo, sai da conta no MT-
 | I6  | A partir de 1024 px de largura, a barra de menus DEVE caber numa linha só, com até 32 px de altura, e os menus de cima, as abas de arquivo e as abas de espaço DEVEM ter até 28 px de altura cada; os itens de um menu aberto DEVEM ter até 26 px.                                                                                      | `pnpm test:e2e home` |
 | I7  | NÃO DEVE haver cabeçalho entre as abas de arquivo e a área de desenho; o nome do desenho fica na aba, e o que os botões do cabeçalho faziam fica nos menus (`Arquivo > Abrir`, `Exibir > Ajustar vista ao desenho`, `Exibir > Alternar fundo`). As mensagens têm um acesso só, na barra de menus; nada flutua sobre a linha de comando. | `pnpm test:e2e home` |
 | I8  | QUANDO um arquivo está carregando, o progresso DEVE aparecer sobre a área de desenho, sem mudar a altura dela.                                                                                                                                                                                                                          | `pnpm test:e2e home` |
+
+## Critérios de aceite (EARS) — linha de comando flutuante e abas de espaço
+
+Como no AutoCAD, a linha de comando flutua sobre a parte de baixo do desenho e as abas
+`Model` e de layout ficam numa faixa abaixo dele, a mesma que depois recebe a barra de
+status (MT-UI-12). O histórico segue inteiro na lista "Histórico de comandos" (spec 08);
+o que muda é o que fica à vista.
+
+| id  | critério                                                                                                                                                                                                                                                                                                                                                                                  | prova                                                  |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| I9  | A linha de comando DEVE ficar sobre a área de desenho, dentro do retângulo dela e encostada embaixo, com fundo semitransparente (opacidade abaixo de 1), sem tirar altura do desenho: numa janela de 1280×720, a área de desenho DEVE ter pelo menos 600 px de altura.                                                                                                                    | `pnpm test:e2e home`                                   |
+| I10 | ENQUANTO o histórico está fechado e nenhum comando foi confirmado há pouco, só a entrada (prompt e caixa de texto) DEVE estar à vista, sem linha do histórico. QUANDO o usuário clica no botão `Histórico` da linha, o histórico inteiro DEVE aparecer, rolado até a última linha, e o botão DEVE ficar marcado como aberto (`aria-expanded`); um segundo clique DEVE fechá-lo.           | `pnpm test:e2e command-line`                           |
+| I11 | QUANDO o usuário confirma uma entrada com o histórico fechado, a linha DEVE mostrar, acima da entrada, só as linhas do comando daquela entrada (do eco do nome dele em diante), ENQUANTO ele está em curso e por 5 s depois que termina; linhas de comandos anteriores NÃO DEVEM aparecer. Um aviso fora de comando (entidade não editável, spec 07, V7) aparece do mesmo jeito, sozinho. | `pnpm test:e2e command-line`                           |
+| I12 | ENQUANTO a aba do desenho está à mostra, as abas de espaço DEVEM ficar numa faixa abaixo da área de desenho, fora dela, com uma aba por espaço e `Model` primeiro, também num desenho novo, que só tem o espaço-modelo; a altura da área de desenho NÃO DEVE mudar ao abrir um desenho com layouts.                                                                                       | `pnpm test:e2e home`; `pnpm test:e2e kernel-view` (V1) |

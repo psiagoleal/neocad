@@ -15,6 +15,7 @@
 import path from 'node:path';
 import { readFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
+import { pixel, pixelLivre } from './vista';
 
 const FIXTURE = path.join(process.cwd(), 'e2e/fixtures/minimal.dxf');
 
@@ -307,25 +308,13 @@ test('a área de mensagens avisa o que a tela não exibe (V6)', async ({ page })
 	await expect(aviso).toHaveCount(1);
 });
 
-/** Pixel da página onde fica o ponto (x, y) do desenho, pela vista exposta em `data-vista`. */
-async function pixel(page: Page, x: number, y: number): Promise<{ x: number; y: number }> {
-	const tela = telaDoKernel(page);
-	const [cx, cy, escala] = ((await tela.getAttribute('data-vista')) ?? '').split(' ').map(Number);
-	const caixa = await tela.boundingBox();
-	if (caixa == null) throw new Error('a tela não tem área visível');
-	return {
-		x: caixa.x + caixa.width / 2 + (x - cx) * escala,
-		y: caixa.y + caixa.height / 2 - (y - cy) * escala
-	};
-}
-
 /** Clique esquerdo no ponto (x, y) do desenho. */
 async function clicarNoDesenho(page: Page, x: number, y: number, shift = false): Promise<void> {
 	// Só depois da carga do upstream a tela para de mudar de tamanho; antes disso, um
 	// clique calculado em pixels pode errar o alvo.
 	await expect(page.getByText('Desenho carregado com sucesso')).toBeVisible({ timeout: 30_000 });
 	await expect(page.locator('.viewer-status-row')).toHaveCount(0);
-	const p = await pixel(page, x, y);
+	const p = await pixelLivre(page, x, y);
 	if (shift) await page.keyboard.down('Shift');
 	await page.mouse.click(p.x, p.y);
 	if (shift) await page.keyboard.up('Shift');

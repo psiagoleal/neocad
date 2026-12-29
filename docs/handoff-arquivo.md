@@ -8,6 +8,7 @@
 
 ## Índice
 
+- [Rodada de 2026-11-28: casca compacta](#rodada-de-2026-11-28-casca-compacta) — MT-UI-15
 - [Rodada de 2026-11-04: seleção no kernel, vírgula decimal e Desenho1](#rodada-de-2026-11-04-seleção-no-kernel-vírgula-decimal-e-desenho1) — MT-KV-14g, MT-UI-08, MT-KV-15, MT-UI-09
 - [Rodada de 2026-11-02: seleção e edição na tela](#rodada-de-2026-11-02-seleção-e-edição-na-tela) — MT-KV-14c, 14d1–14d5, 14f, 14h, 14e
 - [Rodada de 2026-11-02: upstream sem comandos](#rodada-de-2026-11-02-upstream-sem-comandos) — MT-KV-13b, MT-UI-05
@@ -33,6 +34,31 @@
   review, ADR 0007, specs, plano, higiene HG-01..06 e MT-K3-13.
 - [Rodadas até 2026-09-25](#rodadas-até-2026-09-25) — fases K1, K2, KL e o início de K3,
   movidas como estavam em 2026-10-29 (MT-HG-02).
+
+## Rodada de 2026-11-28: casca compacta
+
+### Último turno
+
+- **Data:** 2026-11-28
+- **Branch:** `feat/kernel-cad-k3` · PR em rascunho
+  [#2](https://github.com/psiagoleal/neocad/pull/2)
+- **Commit:** `46593cb` (MT-UI-15); antes, `e8db593` (resultado do MT-KV-15)
+- **Estado da árvore:** limpa após o commit · **DoD:** ver a mensagem do commit
+  (`make kernel-check`, `pnpm build` com o orçamento, `pnpm lint`, `pnpm check`,
+  `pnpm test`)
+
+### Metas cumpridas neste turno
+
+- **MT-UI-15:** casca compacta. Na janela de 1280×720 a área de desenho foi de 270
+  para 574 px de altura: barra de menus numa linha só, menus de texto com itens de
+  ~24 px, sem o cabeçalho "Canvas CAD", sem margens em volta, um só botão "Mensagens",
+  progresso flutuando sobre o desenho. Critérios I5–I8 na spec 11.
+- Corrigido: abrir um arquivo antes de o upstream terminar de montar falhava ("Viewer
+  CAD ainda não foi inicializado.") e deixava a carga em 0%; o botão da tela inicial
+  escondia a corrida. `openDocument` agora espera a montagem em curso.
+- Sem gateway hoje (fim de semana): testes e revisão feitos por mim.
+- A rodada anterior (MT-KV-14g, MT-UI-08, MT-KV-15, spec 11, MT-UI-09) está no
+  [arquivo](handoff-arquivo.md#rodada-de-2026-11-04-seleção-no-kernel-vírgula-decimal-e-desenho1).
 
 ## Rodada de 2026-11-04: seleção no kernel, vírgula decimal e Desenho1
 

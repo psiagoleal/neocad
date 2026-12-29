@@ -62,8 +62,9 @@ espaço corrente estão na tela: as que têm traço em camada visível) e `data-
 `x y pixels-por-unidade`), `data-selecao` (quantas entidades estão selecionadas; spec 10,
 S1–S6) e `data-fundo` (`transparente` quando o upstream desenha por
 baixo, `opaco` nos demais casos). Pan é o arrasto com o botão do meio; zoom,
-a roda do mouse. Com mais de um espaço, uma lista de abas (`role="tablist"`, nome
-"Espaços do desenho") troca o espaço mostrado, uma aba por espaço com o nome dele.
+a roda do mouse. Uma lista de abas (`role="tablist"`, nome "Espaços do desenho"), na
+faixa abaixo do desenho (spec 11, I12), troca o espaço mostrado, uma aba por espaço com
+o nome dele.
 
 O texto é desenhado em traços, com a fonte Hershey Roman Simplex (ADR 0010). A tela
 própria aparece só para o DXF lido pelo kernel; os demais arquivos seguem no desenho do

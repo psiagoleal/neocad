@@ -12,6 +12,7 @@
 
 import path from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
+import { pixel, pixelLivre } from './vista';
 
 const FIXTURE = path.join(process.cwd(), 'e2e/fixtures/minimal.dxf');
 const LIVRE = 'Comando:';
@@ -127,18 +128,6 @@ test('a barra de comandos do upstream não é oferecida (V5)', async ({ page }) 
 	await expect(page.getByPlaceholder('Type command')).toBeHidden();
 });
 
-/** Pixel da página onde fica o ponto (x, y) do desenho, pela vista exposta em `data-vista`. */
-async function pixel(page: Page, x: number, y: number) {
-	const tela = page.locator('canvas[data-tela="kernel"]');
-	const [cx, cy, escala] = ((await tela.getAttribute('data-vista')) ?? '').split(' ').map(Number);
-	const caixa = await tela.boundingBox();
-	if (caixa == null) throw new Error('a tela não tem área visível');
-	return {
-		x: caixa.x + caixa.width / 2 + (x - cx) * escala,
-		y: caixa.y + caixa.height / 2 - (y - cy) * escala
-	};
-}
-
 /** `Exibir > Ajustar vista ao desenho`: o que se desenhou fora da vista entra nela. */
 async function ajustarVista(page: Page) {
 	await page.getByRole('button', { name: 'Exibir' }).click();
@@ -146,7 +135,7 @@ async function ajustarVista(page: Page) {
 }
 
 async function clicarNoDesenho(page: Page, x: number, y: number) {
-	const p = await pixel(page, x, y);
+	const p = await pixelLivre(page, x, y);
 	await page.mouse.click(p.x, p.y);
 }
 
@@ -412,4 +401,69 @@ test('Exibir > Vírgula decimal troca a entrada e é lembrada ao reabrir (D8, D1
 		'aria-checked',
 		'true'
 	);
+});
+
+test.describe('histórico sob demanda (spec 11, I10, I11)', () => {
+	async function novo(page: Page) {
+		await page.goto('/');
+		await expect(page.locator('canvas[data-tela="kernel"]')).toBeVisible();
+		const linha = page.getByRole('textbox', { name: 'Linha de comando' });
+		await expect(linha).toHaveAttribute('data-prompt', LIVRE);
+		return {
+			linha,
+			historico: page.getByRole('log', { name: 'Histórico de comandos' }),
+			botao: page.getByRole('button', { name: 'Histórico', exact: true })
+		};
+	}
+
+	test('fechado, só a entrada fica à vista; o botão abre e fecha o histórico (I10)', async ({
+		page
+	}) => {
+		test.setTimeout(60_000);
+		const { historico, botao } = await novo(page);
+		await expect(historico.locator('li:visible')).toHaveCount(0);
+		await expect(botao).toHaveAttribute('aria-expanded', 'false');
+
+		for (let i = 0; i < 6; i++) await digitar(page, `xyzzy${i}`);
+		// Passados os instantes do último comando, volta a ficar só a entrada.
+		await expect(historico.locator('li:visible')).toHaveCount(0, { timeout: 8_000 });
+
+		await botao.click();
+		await expect(botao).toHaveAttribute('aria-expanded', 'true');
+		await expect(historico.getByText('Comando: xyzzy0', { exact: true })).toBeVisible();
+		await expect(historico.locator('li').last()).toBeInViewport();
+		await expect(historico.locator('li').last()).toHaveText('xyzzy5: comando desconhecido.');
+
+		await botao.click();
+		await expect(botao).toHaveAttribute('aria-expanded', 'false');
+		await expect(historico.locator('li:visible')).toHaveCount(0);
+	});
+
+	test('ao confirmar, mostra só as linhas daquele comando, em curso e por instantes (I11)', async ({
+		page
+	}) => {
+		test.setTimeout(60_000);
+		const { linha, historico } = await novo(page);
+		await digitar(page, 'xyzzy');
+		await expect(historico.getByText('Comando: xyzzy', { exact: true })).toBeVisible();
+
+		await digitar(page, 'L', '0,0');
+		await expect(linha).toHaveAttribute(
+			'data-prompt',
+			'Especifique o próximo ponto ou [Desfazer]:'
+		);
+		const eco = historico.getByText('Comando: L', { exact: true });
+		await expect(eco).toBeVisible();
+		await expect(historico.getByText('Comando: xyzzy', { exact: true })).toBeHidden();
+
+		// Em curso, não some, mesmo passado o tempo.
+		await page.waitForTimeout(6_000);
+		await expect(eco).toBeVisible();
+
+		await digitar(page, '10,0', '');
+		await expect(linha).toHaveAttribute('data-prompt', LIVRE);
+		await expect(eco).toBeVisible();
+		await expect(historico.getByText('Especifique o primeiro ponto: 0,0')).toBeVisible();
+		await expect(eco).toBeHidden({ timeout: 8_000 });
+	});
 });

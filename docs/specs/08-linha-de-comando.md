@@ -18,7 +18,8 @@ Autodesk em cada idioma**, e despacha pelo kernel.
 
 ## Escopo
 
-- Linha de comando própria, ancorada abaixo do canvas, com histórico de mensagens.
+- Linha de comando própria, flutuando sobre a parte de baixo do desenho, com histórico
+  de mensagens à vista sob demanda (spec 11, I9–I11).
 - Resolução de texto digitado em comando: nome em inglês, nome em português, apelido,
   prefixo `_` e prefixo `-`.
 - Sugestões enquanto se digita; histórico de comandos com as setas.
@@ -70,7 +71,8 @@ próprias da fase de UI/UX.
 A linha de comando é a caixa de texto de nome "Linha de comando", com o prompt de agora
 no atributo `data-prompt` (`Comando:` sem comando em curso). O histórico é a lista
 `role="log"` de nome "Histórico de comandos", com o eco de cada texto confirmado
-(`<prompt> <texto>`) e as respostas. As sugestões ficam na lista `role="listbox"` de nome
+(`<prompt> <texto>`) e as respostas; ela guarda tudo, mesmo quando só parte está à vista
+(spec 11, I10–I11). As sugestões ficam na lista `role="listbox"` de nome
 "Sugestões", uma opção por comando, com o nome em inglês, o nome em português e os
 apelidos. `Enter` e `Espaço` confirmam; `Esc` cancela; as setas percorrem os textos já
 confirmados.

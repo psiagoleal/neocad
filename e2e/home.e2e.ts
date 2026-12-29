@@ -266,6 +266,57 @@ test.describe('casca compacta (I5–I8)', () => {
 	});
 });
 
+test.describe('linha flutuante e abas de espaço embaixo (I9, I12)', () => {
+	test('a linha flutua semitransparente sobre a parte de baixo do desenho (I9)', async ({
+		page
+	}) => {
+		await page.setViewportSize({ width: 1280, height: 720 });
+		await page.goto('/');
+		const tela = page.locator('canvas[data-tela="kernel"]');
+		await expect(tela).toBeVisible();
+		const desenho = (await tela.boundingBox())!;
+		expect(desenho.height).toBeGreaterThanOrEqual(600);
+
+		const linha = page.locator('.linha-de-comando');
+		const caixa = (await linha.boundingBox())!;
+		expect(caixa.x).toBeGreaterThanOrEqual(desenho.x);
+		expect(caixa.x + caixa.width).toBeLessThanOrEqual(desenho.x + desenho.width);
+		expect(caixa.y).toBeGreaterThan(desenho.y + desenho.height / 2);
+		expect(caixa.y + caixa.height).toBeLessThanOrEqual(desenho.y + desenho.height);
+		expect(caixa.y + caixa.height).toBeGreaterThanOrEqual(desenho.y + desenho.height - 16);
+
+		const alfa = await linha.evaluate((el) => {
+			const cor = getComputedStyle(el).backgroundColor;
+			const partes = cor.match(/[\d.]+/g)!.map(Number);
+			return partes.length === 4 ? partes[3] : 1;
+		});
+		expect(alfa).toBeLessThan(1);
+	});
+
+	test('as abas de espaço ficam numa faixa abaixo do desenho, também no novo (I12)', async ({
+		page
+	}) => {
+		await page.setViewportSize({ width: 1280, height: 720 });
+		await page.goto('/');
+		const tela = page.locator('canvas[data-tela="kernel"]');
+		await expect(tela).toBeVisible();
+		const espacos = page.getByRole('tablist', { name: 'Espaços do desenho' });
+		await expect(espacos.getByRole('tab')).toHaveText(['Model']);
+
+		const antes = (await tela.boundingBox())!;
+		const modelo = (await espacos.getByRole('tab').first().boundingBox())!;
+		expect(modelo.y).toBeGreaterThanOrEqual(antes.y + antes.height);
+
+		const chooser = page.waitForEvent('filechooser');
+		await menuArquivo(page, 'Abrir desenho CAD');
+		await (await chooser).setFiles(path.join(process.cwd(), 'e2e/fixtures/two-layouts.dxf'));
+		await expect(espacos.getByRole('tab')).toHaveText(['Model', 'Prancha A1', 'Prancha A2'], {
+			timeout: 30_000
+		});
+		expect((await tela.boundingBox())!.height).toBe(antes.height);
+	});
+});
+
 test('abrir antes de o upstream terminar de montar espera por ele e abre', async ({ page }) => {
 	test.setTimeout(60_000);
 	// Atrasa só o pedaço do build que traz o upstream, para o clique chegar antes dele.

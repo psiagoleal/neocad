@@ -271,6 +271,19 @@ o tema, a barra de status, a barra de ferramentas e, por último, a faixa de op�
   desenho, por cima do ícone de eixos; no AutoCAD elas ficam numa faixa abaixo da área
   de desenho. Com a linha flutuando, a faixa vai para baixo.
 - **Depende de:** MT-UI-15.
+- **Resultado (2026-12-29):** critérios I9–I12 na spec 11; specs 07 e 08 ajustadas. A
+  linha de comando flutua semitransparente sobre a parte de baixo do desenho (até 60rem
+  de largura, centrada); o histórico fica guardado inteiro, mas só aparece pelo botão
+  `Histórico` da linha ou, ao confirmar uma entrada, com as linhas daquele comando,
+  enquanto ele está em curso e por 5 s depois. As abas de espaço saíram de cima do
+  canto do desenho e foram para uma faixa de 24 px abaixo dele, sempre presente na aba
+  do desenho (com `Model` também no desenho novo), onde depois entra a barra de status.
+  Na janela de 1280×720 o desenho foi de 574 para 642 px de altura. Achado e corrigido:
+  o selo de mensagens não lidas (20 px) fazia a barra de menus crescer 0,375 px ao chegar
+  a primeira mensagem; a barra tem altura fixa e o selo ficou menor. Testes ajustados:
+  com o desenho maior, pontos clicados caíam fora da tela ou embaixo da linha; os
+  ajudantes de clique (`e2e/vista.ts`, comum aos dois arquivos) afastam a vista com a
+  roda, como faria quem usa, sem mudar nenhuma asserção.
 
 ### MT-UI-17: Digitar em qualquer lugar vai para a linha de comando
 

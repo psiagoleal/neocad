@@ -1,8 +1,9 @@
 <!-- Caminho relativo: src/lib/components/workspace/CommandLine.svelte -->
 <script lang="ts">
 	/**
-	 * Linha de comando própria (spec 08), abaixo do canvas: prompt, histórico,
-	 * sugestões e as teclas Enter, Espaço, Esc e setas. A lógica mora no motor
+	 * Linha de comando própria (spec 08), flutuando sobre a parte de baixo do desenho
+	 * (spec 11, I9): prompt, histórico sob demanda (I10, I11), sugestões e as teclas
+	 * Enter, Espaço, Esc e setas. A lógica mora no motor
 	 * (`$lib/command-line/motor`); aqui ficam só a tela e o teclado.
 	 */
 	import { onMount, tick } from 'svelte';
@@ -48,8 +49,22 @@
 
 	/** Linhas guardadas no histórico; as mais antigas saem. */
 	const LIMITE_DO_HISTORICO = 200;
+	/** Quanto tempo as linhas de um comando ficam à vista depois que ele termina (I11). */
+	const INSTANTES_APOS_O_COMANDO = 5000;
 
-	let historico: Mensagem[] = $state([]);
+	/** Cada linha leva um número crescente, para saber de que comando ela é. */
+	type Linha = Mensagem & { n: number };
+
+	let historico: Linha[] = $state([]);
+	let proximaLinha = 0;
+	/** O histórico inteiro à vista, pelo botão da linha (I10). */
+	let aberto = $state(false);
+	/** Número da primeira linha do comando mais recente, ou `null` antes do primeiro. */
+	let inicioDoComando: number | null = $state(null);
+	/** As linhas do comando mais recente à vista (I11). */
+	let comandoAVista = $state(false);
+	let temporizador: ReturnType<typeof setTimeout> | undefined;
+	let entradaEl: HTMLInputElement | null = $state(null);
 	let texto = $state('');
 	let prompt = $state('Comando:');
 	let historicoEl: HTMLUListElement | null = $state(null);
@@ -68,10 +83,37 @@
 			esvaziar: () => esvaziarSelecao(),
 			todas: () => todas()
 		},
-		mensagem: (m) => {
-			historico = [...historico, m].slice(-LIMITE_DO_HISTORICO);
-		}
+		mensagem: (m) => acrescentar(m)
 	});
+
+	function acrescentar(m: Mensagem): void {
+		historico = [...historico, { ...m, n: proximaLinha++ }].slice(-LIMITE_DO_HISTORICO);
+	}
+
+	/**
+	 * Mostra as linhas do comando mais recente; enquanto ele está em curso, ficam,
+	 * e alguns instantes depois de terminar, somem (I11).
+	 */
+	function mostrarComando(): void {
+		clearTimeout(temporizador);
+		if (inicioDoComando == null) return;
+		comandoAVista = true;
+		if (motor.emCurso == null) {
+			temporizador = setTimeout(() => (comandoAVista = false), INSTANTES_APOS_O_COMANDO);
+		}
+	}
+
+	function aVista(linha: Linha): boolean {
+		return aberto || (comandoAVista && inicioDoComando != null && linha.n >= inicioDoComando);
+	}
+
+	const algoAVista = $derived(historico.some(aVista));
+
+	function alternarHistorico(): void {
+		aberto = !aberto;
+		void rolarHistorico();
+		entradaEl?.focus();
+	}
 
 	/**
 	 * Depois de cada passo: o prompt novo e o modo do clique na tela. O ponto
@@ -90,18 +132,21 @@
 				sincronizar();
 			});
 		}
+		mostrarComando();
 		void rolarHistorico();
 	}
 
-	// O clique em entidade só do upstream, fora de comando, responde no histórico (V7).
-	onMount(() =>
+	// O clique em entidade só do upstream, fora de comando, responde no histórico (V7);
+	// fora de comando, o aviso aparece sozinho, como um comando (I11).
+	onMount(() => {
 		definirAvisoNaoEditavel((tipo) => {
-			historico = [...historico, { tipo: 'erro' as const, texto: mensagemNaoEditavel(tipo) }].slice(
-				-LIMITE_DO_HISTORICO
-			);
+			if (motor.emCurso == null) inicioDoComando = proximaLinha;
+			acrescentar({ tipo: 'erro', texto: mensagemNaoEditavel(tipo) });
+			mostrarComando();
 			void rolarHistorico();
-		})
-	);
+		});
+		return () => clearTimeout(temporizador);
+	});
 
 	const sugestoes = $derived.by(() => {
 		void prompt;
@@ -120,6 +165,8 @@
 		}
 		indiceRecente = -1;
 		texto = '';
+		// Sem comando em curso, a entrada começa um comando: as linhas dele em diante.
+		if (motor.emCurso == null) inicioDoComando = proximaLinha;
 		motor.confirmar(valor);
 		sincronizar();
 	}
@@ -176,9 +223,18 @@
 <svelte:document onkeydown={aoTeclarNoDocumento} />
 
 <section class="linha-de-comando">
-	<ul class="historico" role="log" aria-label="Histórico de comandos" bind:this={historicoEl}>
-		{#each historico as mensagem, indice (indice)}
-			<li class={`mensagem-${mensagem.tipo}`}>{mensagem.texto}</li>
+	<!-- Guarda tudo; só o que está à vista aparece (I10, I11). -->
+	<ul
+		id="historico-de-comandos"
+		class="historico"
+		class:historico-aberto={aberto}
+		class:historico-vazio={!algoAVista}
+		role="log"
+		aria-label="Histórico de comandos"
+		bind:this={historicoEl}
+	>
+		{#each historico as linha (linha.n)}
+			<li class={`mensagem-${linha.tipo}`} class:escondida={!aVista(linha)}>{linha.texto}</li>
 		{/each}
 	</ul>
 
@@ -208,16 +264,40 @@
 				autocomplete="off"
 				spellcheck="false"
 				bind:value={texto}
+				bind:this={entradaEl}
 				onkeydown={aoTeclar}
 			/>
 		</label>
+		<button
+			class="botao-historico"
+			type="button"
+			aria-label="Histórico"
+			title="Mostrar ou esconder o histórico"
+			aria-expanded={aberto}
+			aria-controls="historico-de-comandos"
+			onclick={alternarHistorico}
+		>
+			<svg viewBox="0 0 10 10" width="10" height="10" aria-hidden="true">
+				<path d={aberto ? 'M1 3 L5 7 L9 3' : 'M1 7 L5 3 L9 7'} fill="none" stroke="currentColor" />
+			</svg>
+		</button>
 	</div>
 </section>
 
 <style>
+	/* Flutua sobre a parte de baixo do desenho, semitransparente (I9). */
 	.linha-de-comando {
-		border-top: 1px solid var(--color-border);
-		background: #0b1628;
+		position: absolute;
+		left: 0.5rem;
+		right: 0.5rem;
+		bottom: 0.5rem;
+		z-index: 4;
+		max-width: 60rem;
+		margin: 0 auto;
+		border: 1px solid rgba(135, 160, 200, 0.35);
+		border-radius: 3px;
+		background: rgba(11, 22, 40, 0.78);
+		backdrop-filter: blur(2px);
 		color: #cfddf8;
 		font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
 		font-size: 0.85rem;
@@ -226,9 +306,22 @@
 	.historico {
 		list-style: none;
 		margin: 0;
-		padding: 0.3rem 0.6rem;
-		height: 4.6em;
+		padding: 0.25rem 0.6rem;
+		max-height: 6.2em;
 		overflow-y: auto;
+		border-bottom: 1px solid rgba(135, 160, 200, 0.25);
+	}
+
+	.historico-aberto {
+		max-height: 14em;
+	}
+
+	.historico-vazio {
+		display: none;
+	}
+
+	.escondida {
+		display: none;
 	}
 
 	.mensagem-eco {
@@ -241,14 +334,17 @@
 
 	.entrada {
 		position: relative;
-		border-top: 1px solid var(--color-border);
+		display: flex;
+		align-items: center;
 	}
 
 	label {
 		display: flex;
+		flex: 1;
 		align-items: center;
 		gap: 0.5rem;
-		padding: 0.3rem 0.6rem;
+		min-width: 0;
+		padding: 0.25rem 0.6rem;
 	}
 
 	.prompt {
@@ -264,6 +360,23 @@
 		background: transparent;
 		color: inherit;
 		font: inherit;
+	}
+
+	.botao-historico {
+		display: grid;
+		place-items: center;
+		align-self: stretch;
+		padding: 0 0.55rem;
+		border: none;
+		border-left: 1px solid rgba(135, 160, 200, 0.25);
+		background: none;
+		color: #9fb2d3;
+		cursor: pointer;
+	}
+
+	.botao-historico:hover,
+	.botao-historico[aria-expanded='true'] {
+		color: #fff;
 	}
 
 	.sugestoes {
