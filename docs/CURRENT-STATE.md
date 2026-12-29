@@ -13,8 +13,8 @@
 - **Data:** 2026-12-29
 - **Branch:** `feat/kernel-cad-k3` · PR em rascunho
   [#2](https://github.com/psiagoleal/neocad/pull/2)
-- **Commit:** o do MT-UI-14, feito pelo mantenedor (o hash entra na rodada seguinte);
-  antes, `fcc7de6` (MT-UI-13), `5b391dc` (MT-UI-12), `afded5c` (MT-UI-11), `3e13c0c` (MT-UI-10), `779c91a` (MT-UI-17) e `16b8977` (MT-UI-16)
+- **Commit:** o do MT-UI-01, feito pelo mantenedor (o hash entra na rodada seguinte);
+  antes, `c80d041` (MT-UI-14), `fcc7de6` (MT-UI-13), `5b391dc` (MT-UI-12), `afded5c` (MT-UI-11), `3e13c0c` (MT-UI-10), `779c91a` (MT-UI-17) e `16b8977` (MT-UI-16)
 - **Estado da árvore:** limpa após o commit · **DoD:** ver a mensagem do commit
   (`pnpm build` com o orçamento, `pnpm lint`, `pnpm check`, `pnpm test`, `make e2e`)
 
@@ -46,6 +46,11 @@
 - **MT-UI-14:** faixa de opções (`Início`: Desenhar e Modificar; `Exibir`: Navegar e
   Interface), alternada com a barra de ferramentas por `Exibir > Faixa de opções` e
   lembrada; a barra de menus fica nas duas. Critérios I27–I29 na spec 11.
+- **MT-UI-01:** CSP ligada no `tauri.conf.json`, sem `'unsafe-inline'`; a partida do
+  SvelteKit sai do HTML (`scripts/partida-externa.mjs`); os E2E rodam sobre `build/`
+  com a política no cabeçalho (`scripts/servir-build.mjs`). Achado: o upstream buscava
+  `fonts.json` na internet; agora é bloqueado, sem mudar o texto. Spec 09: S1, S2, S5,
+  S7.
 - Corrigido: o selo de mensagens não lidas fazia a barra de menus crescer ao chegar a
   primeira mensagem, mudando a altura do desenho; a barra tem altura fixa.
 - Testes de clique: `e2e/vista.ts` (comum a `command-line` e `kernel-view`) afasta a
@@ -71,10 +76,11 @@
 
 ## Próximo passo sugerido
 
-1. Registrar aqui o hash do commit do MT-UI-14.
-2. Com MT-UI-10 a 17 feitos, a casca de UI desta leva está fechada: escolher com o
-   mantenedor entre MT-KV-17 (abertura em ~7 s no WebKitGTK) e os tickets de UI ainda
-   em aberto no painel (MT-UI-01 em diante).
+1. Registrar aqui o hash do commit do MT-UI-01.
+2. MT-UI-02 (E2E que falha em violação de CSP: S3, S3b, S6), depois MT-UI-03 (S4 no
+   app empacotado, Linux e Windows; conferir também `ipc:` e o `tauri dev`).
+3. Depois da CSP, MT-KV-17 (abertura em ~7 s no WebKitGTK), como decidido com o
+   mantenedor em 2026-12-29.
 
 ## Impedimentos abertos
 

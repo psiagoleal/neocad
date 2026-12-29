@@ -2,9 +2,10 @@
 
 import { defineConfig } from 'vitest/config';
 import { sveltekit } from '@sveltejs/kit/vite';
+import { pluginDeCsp } from './scripts/csp.mjs';
 
 export default defineConfig({
-	plugins: [sveltekit()],
+	plugins: [sveltekit(), pluginDeCsp()],
 	test: {
 		expect: { requireAssertions: true },
 		projects: [

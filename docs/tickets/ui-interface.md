@@ -23,6 +23,23 @@ entram depois do ADR 0008.
   verde sob a CSP.
 - **Fora de escopo:** S3, S3b, S6 (próximo ticket) e S4.
 - **Depende de:** nenhum.
+- **Resultado (2026-12-29):** S1, S2, S5 e S7 (novo) na spec 09. A CSP está ligada no
+  `tauri.conf.json`, sem `'unsafe-inline'` nem `'unsafe-eval'`. Medição (spike
+  descartada, depois o ciclo com vermelho): o app só não abria pelo script inline de
+  partida do SvelteKit, que `scripts/partida-externa.mjs` leva para `_app/` depois do
+  `vite build`; os três `<style>` que o upstream injeta são de partes desligadas, e
+  bloqueados não mudam a tela (captura com e sem a política); o estilo em atributo do
+  anunciador de rotas foi para `base.css`. Exceção nova: `ipc:` e
+  `http://ipc.localhost` em `connect-src`, a ponte do Tauri, a confirmar no S4. O
+  `vite preview` do SvelteKit não serve `build/`, e por isso os E2E passaram a rodar
+  sobre `build/` com `scripts/servir-build.mjs` (o `pnpm preview`), com a política no
+  cabeçalho; o `vite dev` a manda em Report-Only. **Achado:** o upstream ia à internet
+  buscar `fonts.json` em `mlightcad.gitlab.io` ao abrir desenho com texto; agora é
+  bloqueado, e o texto sai igual com a fonte embutida (as fontes próprias são o
+  MT-UI-07). Arquivos além do escopo previsto: `scripts/csp.mjs`,
+  `scripts/partida-externa.mjs`, `scripts/servir-build.mjs` (com testes), `package.json`,
+  `src/app.html`, `base.css`, `e2e/security.e2e.ts`. A suíte E2E inteira passa sob a
+  política; ela ainda não falha sozinha numa violação (isso é o S3, no MT-UI-02).
 
 ### MT-UI-02: E2E que falha em violação de CSP
 

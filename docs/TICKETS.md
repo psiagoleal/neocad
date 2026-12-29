@@ -37,8 +37,6 @@ UI começa pelo que não depende de KV.
       N1 no app empacotado: 100 mil abrem em ~7 s no WebKitGTK.
 - [ ] [MT-KV-15b](tickets/kv-kernel-e-o-que-se-ve.md#mt-kv-15b-verificação-na-nvidia-windows) —
       verificação na NVIDIA, Windows — bloqueado por máquina Windows com NVIDIA.
-- [ ] [MT-UI-01](tickets/ui-interface.md#mt-ui-01-ligar-a-csp-e-servir-a-mesma-política-no-vite) —
-      spec 09, S1, S2, S5.
 - [ ] [MT-UI-02](tickets/ui-interface.md#mt-ui-02-e2e-que-falha-em-violação-de-csp) —
       spec 09, S3, S3b, S6.
 - [ ] [MT-UI-03](tickets/ui-interface.md#mt-ui-03-conferir-a-csp-no-app-empacotado) —
@@ -50,6 +48,8 @@ UI começa pelo que não depende de KV.
 
 ## Concluídos
 
+- [x] [MT-UI-01](tickets/ui-interface.md#mt-ui-01-ligar-a-csp-e-servir-a-mesma-política-no-vite) —
+      spec 09, S1, S2, S5.
 - [x] [MT-UI-14](tickets/ui-interface.md#mt-ui-14-faixa-de-opções-e-alternância-com-os-menus) —
       faixa de opções, alternada com a barra de ferramentas em `Exibir`.
 - [x] [MT-UI-13](tickets/ui-interface.md#mt-ui-13-barra-de-ferramentas-desenhar-e-modificar) —
