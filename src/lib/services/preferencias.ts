@@ -2,8 +2,8 @@
 
 /**
  * \file src/lib/services/preferencias.ts
- * \brief Preferências lembradas entre sessões: o modo decimal (spec 10, D10) e o tema
- *        (spec 11, I19).
+ * \brief Preferências lembradas entre sessões: o modo decimal (spec 10, D10), o tema
+ *        (spec 11, I19) e a disposição (I27).
  * \author Iago Leal
  * \date 2026-11-04
  */
@@ -47,6 +47,28 @@ export function lerTema(): Tema {
 export function gravarTema(tema: Tema): void {
 	try {
 		window.localStorage.setItem(CHAVE_TEMA, tema);
+	} catch {
+		// Sem onde gravar: segue sem lembrar.
+	}
+}
+
+export type Disposicao = 'classica' | 'faixa';
+
+export const CHAVE_DISPOSICAO = 'neocad.disposicao';
+
+/** A disposição gravada (spec 11, I27); sem gravação legível, a clássica. */
+export function lerDisposicao(): Disposicao {
+	try {
+		return window.localStorage.getItem(CHAVE_DISPOSICAO) === 'faixa' ? 'faixa' : 'classica';
+	} catch {
+		return 'classica';
+	}
+}
+
+/** Grava a disposição; se não der, ela vale só nesta sessão. */
+export function gravarDisposicao(disposicao: Disposicao): void {
+	try {
+		window.localStorage.setItem(CHAVE_DISPOSICAO, disposicao);
 	} catch {
 		// Sem onde gravar: segue sem lembrar.
 	}

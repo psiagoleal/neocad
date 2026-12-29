@@ -663,3 +663,31 @@ test('os botões da barra de ferramentas começam o comando como o menu (spec 11
 	).toHaveAttribute('aria-selected', 'true');
 	await expect(linha).toHaveAttribute('data-prompt', PRIMEIRO);
 });
+
+test('os botões de comando da faixa começam o comando como o menu (spec 11, I29)', async ({
+	page
+}) => {
+	test.setTimeout(60_000);
+	await page.goto('/');
+	await expect(page.locator('canvas[data-tela="kernel"]')).toBeVisible();
+	await page.getByRole('button', { name: 'Exibir', exact: true }).click();
+	await page.getByRole('menuitemcheckbox', { name: 'Faixa de opções' }).click();
+	const faixa = page.getByRole('region', { name: 'Faixa de opções' });
+	const historico = page.getByRole('log', { name: 'Histórico de comandos' });
+
+	await faixa
+		.getByRole('group', { name: 'Desenhar' })
+		.getByRole('button', { name: 'Linha' })
+		.click();
+	await expect(page.getByRole('textbox', { name: 'Linha de comando' })).toHaveAttribute(
+		'data-prompt',
+		PRIMEIRO
+	);
+	await expect(historico).toContainText('Comando: _LINE');
+	await faixa
+		.getByRole('group', { name: 'Modificar' })
+		.getByRole('button', { name: 'Espelhar' })
+		.click();
+	await expect(historico).toContainText('*Cancelado*');
+	await expect(historico).toContainText('Comando: _MIRROR');
+});

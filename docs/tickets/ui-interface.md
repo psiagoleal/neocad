@@ -269,10 +269,22 @@ o tema, a barra de status, a barra de ferramentas e, por último, a faixa de op�
 
 - **Objetivo:** abas `Início`, `Inserir`, `Anotar`, `Exibir` com os painéis do AutoCAD
   (Desenhar, Modificar, Camadas…), só com o que existe; alternar entre faixa e menus.
-- **Arquivos no escopo:** a definir ao abrir.
+- **Arquivos no escopo:** `Ribbon.svelte` (novo), `BotaoDeComando.svelte` (novo, comum
+  à barra de ferramentas), `ToolBar.svelte`, `AppTopMenu.svelte`, `+page.svelte`,
+  `services/preferencias.ts`, e2e.
 - **Critério de aceite:** critérios EARS na spec 11 antes de implementar.
 - **Fora de escopo:** painéis que dependem de KP.
 - **Depende de:** MT-UI-13.
+- **Resultado (2026-12-29):** critérios I27–I29 na spec 11. `Exibir > Faixa de opções`
+  troca a barra de ferramentas pela faixa, no mesmo lugar, e fica gravado em
+  `neocad.disposicao` (gravado estranho cai na clássica). Decisão declarada na spec: a
+  barra de menus fica nas duas disposições, porque o NeoCAD não tem o menu do aplicativo
+  do AutoCAD, onde mora o `Arquivo` com a faixa. A faixa tem as abas `Início` (painéis
+  `Desenhar` e `Modificar`, com o botão de comando comum à barra de ferramentas) e
+  `Exibir` (`Navegar` e `Interface`, que chamam o mesmo que o menu `Exibir`, com as
+  marcas concordando); `Inserir` e `Anotar` ficam de fora até haver painel. A faixa
+  mede 66 px (teto 72) e o texto dela passa no contraste do I20. Sem navegação por
+  setas entre as abas da faixa: as abas são botões com `Tab`.
 
 ### MT-UI-15: Casca compacta: a área de desenho ocupa a janela
 

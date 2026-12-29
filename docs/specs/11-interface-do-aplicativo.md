@@ -6,7 +6,7 @@
   (I1–I4, 2026-11-04); casca compacta (I5–I8, 2026-11-28); linha de comando flutuante e
   abas de espaço embaixo (I9–I12); barra de menus clássica (I13–I16, 2026-12-29); tema
   (I17–I20, 2026-12-29); barra de status (I21–I23, 2026-12-29); barra de
-  ferramentas (I24–I26, 2026-12-29). Os demais itens ganham critérios quando o ticket abrir.
+  ferramentas (I24–I26, 2026-12-29); faixa de opções (I27–I29, 2026-12-29). Os demais itens ganham critérios quando o ticket abrir.
 - **Fase:** UI/UX · **ADRs:** 0007, 0008 · **Relacionadas:** 07, 08, 10
 
 ## Problema e resultado esperado
@@ -165,3 +165,20 @@ na tabela `src/lib/components/workspace/icones.ts`; nada vem da arte do AutoCAD.
 | I24 | A barra de ferramentas DEVE ficar entre a barra de menus e as abas de arquivo, com no máximo 28 px de altura, e ter os grupos `Desenhar` e `Modificar`, com um botão por item do menu de mesmo nome, na mesma ordem (I14).      | `pnpm test:e2e home`                     |
 | I25 | Cada botão DEVE ter um ícone próprio, diferente dos outros, com o rótulo do menu como nome acessível e a dica com o rótulo e o nome do comando em inglês, como `Linha (LINE)`; todo comando da tabela dos menus DEVE ter ícone. | `pnpm test icones`; `pnpm test:e2e home` |
 | I26 | QUANDO o usuário clica num botão, o comando DEVE começar como pelo menu (I15): eco `Comando: _<NOME>`, o comando em curso cancelado antes, e a aba do desenho à mostra se a `Início` estava.                                    | `pnpm test:e2e command-line`             |
+
+## Critérios de aceite (EARS) — faixa de opções
+
+Como no AutoCAD, há duas disposições: a clássica (barra de menus e barra de
+ferramentas), que é a padrão, e a faixa de opções, que toma o lugar da barra de
+ferramentas. **A barra de menus fica nas duas** (2026-12-29): no AutoCAD, com a faixa, o
+`Arquivo` vai para o menu do aplicativo, que o NeoCAD não tem; esconder os menus
+tiraria `Arquivo`, `Janela` e `Ajuda`. A faixa segue a regra dos menus (I13): abas e
+painéis na ordem e com os nomes do AutoCAD, só os que têm o que o NeoCAD faz; `Inserir`
+e `Anotar` entram quando houver blocos e cotas (KP). Os botões de comando são os da
+barra de ferramentas (mesma tabela, ícones e dicas, I25).
+
+| id  | critério                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | prova                                              |
+| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| I27 | `Exibir` DEVE ter o item `Faixa de opções`, marcado (`aria-checked`) quando ela está à mostra. QUANDO o usuário o escolhe, a barra de ferramentas DEVE dar lugar à faixa, no mesmo lugar, e de novo ao contrário; a barra de menus DEVE ficar nas duas. QUANDO o NeoCAD abre de novo, a disposição DEVE ser a última escolhida; SE o gravado não puder ser lido ou não for uma disposição, ENTÃO a clássica.                                                                                                                                                               | `pnpm test preferencias`; `pnpm test:e2e home`     |
+| I28 | A faixa DEVE ter as abas `Início`, `Inserir`, `Anotar`, `Exibir`, nessa ordem, só as que têm painel; hoje `Início` e `Exibir`, com `Início` aberta ao mostrar a faixa. `Início` DEVE ter os painéis `Desenhar` e `Modificar`, com os botões da barra de ferramentas; `Exibir`, os painéis `Navegar` (`Ajustar vista ao desenho`) e `Interface` (`Tema claro` e `Vírgula decimal`, botões de alternância com `aria-pressed`). Cada painel DEVE ter o nome embaixo, como no AutoCAD; a faixa NÃO DEVE passar de 72 px de altura, e o texto dela DEVE ter o contraste do I20. | `pnpm test:e2e home`                               |
+| I29 | QUANDO o usuário clica num botão de comando da faixa, o comando DEVE começar como pelo menu (I15); os botões de `Exibir` DEVEM fazer o mesmo que os itens de mesmo nome do menu `Exibir`, e as duas marcas DEVEM concordar.                                                                                                                                                                                                                                                                                                                                                | `pnpm test:e2e command-line`; `pnpm test:e2e home` |

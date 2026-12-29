@@ -14,7 +14,10 @@ import {
 	CHAVE_MODO_DECIMAL,
 	lerTema,
 	gravarTema,
-	CHAVE_TEMA
+	CHAVE_TEMA,
+	lerDisposicao,
+	gravarDisposicao,
+	CHAVE_DISPOSICAO
 } from './preferencias';
 
 type LocalStorageMock = {
@@ -158,5 +161,42 @@ describe('preferencias - tema (spec 11, I19)', () => {
 		Reflect.deleteProperty(globalThis, 'window');
 		expect(lerTema()).toBe('escuro');
 		expect(() => gravarTema('claro')).not.toThrow();
+	});
+});
+
+describe('preferencias - disposição (spec 11, I27)', () => {
+	beforeEach(() => {
+		Object.defineProperty(globalThis, 'window', {
+			configurable: true,
+			value: { localStorage: createLocalStorageMock() }
+		});
+	});
+
+	afterEach(() => {
+		if (originalWindowDescriptor) {
+			Object.defineProperty(globalThis, 'window', originalWindowDescriptor);
+		} else {
+			Reflect.deleteProperty(globalThis, 'window');
+		}
+	});
+
+	it('sem nada gravado, a clássica', () => {
+		expect(lerDisposicao()).toBe('classica');
+	});
+
+	it('grava e lê faixa e clássica, na chave neocad.disposicao', () => {
+		gravarDisposicao('faixa');
+		expect(window.localStorage.getItem(CHAVE_DISPOSICAO)).toBe('faixa');
+		expect(lerDisposicao()).toBe('faixa');
+		gravarDisposicao('classica');
+		expect(lerDisposicao()).toBe('classica');
+	});
+
+	it('gravado estranho ou sem armazenamento: a clássica, sem erro', () => {
+		window.localStorage.setItem(CHAVE_DISPOSICAO, 'ribbon');
+		expect(lerDisposicao()).toBe('classica');
+		Reflect.deleteProperty(globalThis, 'window');
+		expect(lerDisposicao()).toBe('classica');
+		expect(() => gravarDisposicao('faixa')).not.toThrow();
 	});
 });

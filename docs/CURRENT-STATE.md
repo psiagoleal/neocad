@@ -13,8 +13,8 @@
 - **Data:** 2026-12-29
 - **Branch:** `feat/kernel-cad-k3` · PR em rascunho
   [#2](https://github.com/psiagoleal/neocad/pull/2)
-- **Commit:** o do MT-UI-13, feito pelo mantenedor (o hash entra na rodada seguinte);
-  antes, `5b391dc` (MT-UI-12), `afded5c` (MT-UI-11), `3e13c0c` (MT-UI-10), `779c91a` (MT-UI-17) e `16b8977` (MT-UI-16)
+- **Commit:** o do MT-UI-14, feito pelo mantenedor (o hash entra na rodada seguinte);
+  antes, `fcc7de6` (MT-UI-13), `5b391dc` (MT-UI-12), `afded5c` (MT-UI-11), `3e13c0c` (MT-UI-10), `779c91a` (MT-UI-17) e `16b8977` (MT-UI-16)
 - **Estado da árvore:** limpa após o commit · **DoD:** ver a mensagem do commit
   (`pnpm build` com o orçamento, `pnpm lint`, `pnpm check`, `pnpm test`, `make e2e`)
 
@@ -43,6 +43,9 @@
 - **MT-UI-13:** barra de ferramentas `Desenhar` e `Modificar` entre os menus e as abas,
   com ícones SVG próprios (`icones.ts`) e os botões saídos da tabela dos menus.
   Critérios I24–I26 na spec 11.
+- **MT-UI-14:** faixa de opções (`Início`: Desenhar e Modificar; `Exibir`: Navegar e
+  Interface), alternada com a barra de ferramentas por `Exibir > Faixa de opções` e
+  lembrada; a barra de menus fica nas duas. Critérios I27–I29 na spec 11.
 - Corrigido: o selo de mensagens não lidas fazia a barra de menus crescer ao chegar a
   primeira mensagem, mudando a altura do desenho; a barra tem altura fixa.
 - Testes de clique: `e2e/vista.ts` (comum a `command-line` e `kernel-view`) afasta a
@@ -68,9 +71,10 @@
 
 ## Próximo passo sugerido
 
-1. Registrar aqui o hash do commit do MT-UI-13.
-2. MT-UI-14 (faixa de opções e alternância com os menus).
-3. MT-KV-17 (abertura em ~7 s no WebKitGTK), medindo por etapa.
+1. Registrar aqui o hash do commit do MT-UI-14.
+2. Com MT-UI-10 a 17 feitos, a casca de UI desta leva está fechada: escolher com o
+   mantenedor entre MT-KV-17 (abertura em ~7 s no WebKitGTK) e os tickets de UI ainda
+   em aberto no painel (MT-UI-01 em diante).
 
 ## Impedimentos abertos
 

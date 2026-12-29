@@ -636,3 +636,124 @@ test.describe('barra de ferramentas (I24, I25)', () => {
 		await expect(concordancia).toHaveAttribute('title', 'Concordância (FILLET)');
 	});
 });
+
+test.describe('faixa de opções (I27–I29)', () => {
+	const faixa = (page: Page) => page.getByRole('region', { name: 'Faixa de opções' });
+	const abasDaFaixa = (page: Page) =>
+		faixa(page).getByRole('tablist', { name: 'Abas da faixa de opções' });
+
+	async function alternarFaixa(page: Page) {
+		await page.getByRole('button', { name: 'Exibir', exact: true }).click();
+		await page.getByRole('menuitemcheckbox', { name: 'Faixa de opções' }).click();
+	}
+
+	test('Exibir > Faixa de opções troca a barra de ferramentas pela faixa e volta; é lembrada (I27)', async ({
+		page
+	}) => {
+		await page.goto('/');
+		await expect(page.locator('canvas[data-tela="kernel"]')).toBeVisible();
+		await expect(page.locator('.barra-de-ferramentas')).toBeVisible();
+		await expect(faixa(page)).toHaveCount(0);
+		await page.getByRole('button', { name: 'Exibir', exact: true }).click();
+		await expect(page.getByRole('menuitemcheckbox', { name: 'Faixa de opções' })).toHaveAttribute(
+			'aria-checked',
+			'false'
+		);
+		await page.getByRole('menuitemcheckbox', { name: 'Faixa de opções' }).click();
+
+		await expect(faixa(page)).toBeVisible();
+		await expect(page.locator('.barra-de-ferramentas')).toHaveCount(0);
+		await expect(page.getByRole('button', { name: 'Arquivo', exact: true })).toBeVisible();
+		const [menus, caixa, arquivos] = await Promise.all([
+			page.locator('.top-menu').boundingBox(),
+			faixa(page).boundingBox(),
+			abas(page).boundingBox()
+		]);
+		expect(caixa!.y).toBeGreaterThanOrEqual(menus!.y + menus!.height - 0.5);
+		expect(caixa!.y + caixa!.height).toBeLessThanOrEqual(arquivos!.y + 0.5);
+
+		await page.reload();
+		await expect(faixa(page)).toBeVisible();
+		await page.getByRole('button', { name: 'Exibir', exact: true }).click();
+		await expect(page.getByRole('menuitemcheckbox', { name: 'Faixa de opções' })).toHaveAttribute(
+			'aria-checked',
+			'true'
+		);
+		await page.keyboard.press('Escape');
+		await alternarFaixa(page);
+		await expect(faixa(page)).toHaveCount(0);
+		await expect(page.locator('.barra-de-ferramentas')).toBeVisible();
+
+		await page.evaluate(() => window.localStorage.setItem('neocad.disposicao', 'ribbon'));
+		await page.reload();
+		await expect(page.locator('.barra-de-ferramentas')).toBeVisible();
+	});
+
+	test('abas e painéis do AutoCAD, só com o que existe, nomes embaixo e 72 px (I28)', async ({
+		page
+	}) => {
+		await page.goto('/');
+		await expect(page.locator('canvas[data-tela="kernel"]')).toBeVisible();
+		await alternarFaixa(page);
+		await expect(abasDaFaixa(page).getByRole('tab')).toHaveText(['Início', 'Exibir']);
+		await expect(abasDaFaixa(page).getByRole('tab', { name: 'Início' })).toHaveAttribute(
+			'aria-selected',
+			'true'
+		);
+		expect((await faixa(page).boundingBox())!.height).toBeLessThanOrEqual(72);
+
+		const painel = (nome: string) => faixa(page).getByRole('group', { name: nome });
+		await expect(painel('Desenhar').getByRole('button')).toHaveCount(1);
+		await expect(painel('Modificar').getByRole('button')).toHaveCount(11);
+		await expect(painel('Desenhar').getByRole('button', { name: 'Linha' })).toHaveAttribute(
+			'title',
+			'Linha (LINE)'
+		);
+		for (const nome of ['Desenhar', 'Modificar']) {
+			const titulo = painel(nome).locator('.titulo-do-painel');
+			await expect(titulo).toHaveText(nome);
+			const [p, t] = await Promise.all([painel(nome).boundingBox(), titulo.boundingBox()]);
+			expect(t!.y + t!.height).toBeGreaterThanOrEqual(p!.y + p!.height - 2);
+		}
+		const medidos = await contrastes(page, '.faixa *', DESENHO_ESCURO);
+		expect(medidos.length).toBeGreaterThan(0);
+		expect(medidos.filter((m) => m.razao < 4.5)).toEqual([]);
+
+		await abasDaFaixa(page).getByRole('tab', { name: 'Exibir' }).click();
+		await expect(painel('Navegar').getByRole('button')).toHaveText(['Ajustar vista ao desenho']);
+		await expect(painel('Interface').getByRole('button')).toHaveText([
+			'Tema claro',
+			'Vírgula decimal'
+		]);
+		await expect(painel('Desenhar')).toHaveCount(0);
+	});
+
+	test('os botões de Exibir fazem o que os itens do menu fazem, e as marcas concordam (I29)', async ({
+		page
+	}) => {
+		await page.goto('/');
+		await expect(page.locator('canvas[data-tela="kernel"]')).toBeVisible();
+		await alternarFaixa(page);
+		await abasDaFaixa(page).getByRole('tab', { name: 'Exibir' }).click();
+		const tema = faixa(page).getByRole('button', { name: 'Tema claro' });
+		await expect(tema).toHaveAttribute('aria-pressed', 'false');
+		await tema.click();
+		await expect(page.locator('html')).toHaveAttribute('data-tema', 'claro');
+		await expect(tema).toHaveAttribute('aria-pressed', 'true');
+		await page.getByRole('button', { name: 'Exibir', exact: true }).click();
+		await expect(page.getByRole('menuitemcheckbox', { name: 'Tema claro' })).toHaveAttribute(
+			'aria-checked',
+			'true'
+		);
+		await page.keyboard.press('Escape');
+
+		const virgula = faixa(page).getByRole('button', { name: 'Vírgula decimal' });
+		await virgula.click();
+		await expect(virgula).toHaveAttribute('aria-pressed', 'true');
+		await page.getByRole('button', { name: 'Exibir', exact: true }).click();
+		await expect(page.getByRole('menuitemcheckbox', { name: 'Vírgula decimal' })).toHaveAttribute(
+			'aria-checked',
+			'true'
+		);
+	});
+});

@@ -33,6 +33,9 @@
 		/** O tema claro está à mostra (spec 11, I18). */
 		temaClaro: boolean;
 		onToggleTheme: () => void;
+		/** A faixa de opções está à mostra (spec 11, I27). */
+		faixa: boolean;
+		onToggleRibbon: () => void;
 		/** Modo de vírgula decimal ligado (spec 10, D10). */
 		decimalVirgula: boolean;
 		onToggleDecimal: () => void;
@@ -66,6 +69,8 @@
 		onFitView,
 		temaClaro,
 		onToggleTheme,
+		faixa,
+		onToggleRibbon,
 		decimalVirgula,
 		onToggleDecimal,
 		onToggleMessages,
@@ -255,6 +260,15 @@
 							onclick={() => runAction(onToggleTheme)}
 						>
 							Tema claro
+						</button>
+						<button
+							class="menu-item"
+							type="button"
+							role="menuitemcheckbox"
+							aria-checked={faixa}
+							onclick={() => runAction(onToggleRibbon)}
+						>
+							Faixa de opções
 						</button>
 						<button
 							class="menu-item"

@@ -3,6 +3,7 @@
 	import { onMount } from 'svelte';
 	import AboutScreen from '$lib/components/workspace/AboutScreen.svelte';
 	import ToolBar from '$lib/components/workspace/ToolBar.svelte';
+	import Ribbon from '$lib/components/workspace/Ribbon.svelte';
 	import AppTopMenu from '$lib/components/workspace/AppTopMenu.svelte';
 	import FileTabs from '$lib/components/workspace/FileTabs.svelte';
 	import HelpCommandsDialog from '$lib/components/workspace/HelpCommandsDialog.svelte';
@@ -23,10 +24,13 @@
 	import { listCadCommandCatalog } from '$lib/services/cad-commands';
 	import { CadDocument } from '$lib/services/cad-document';
 	import {
+		gravarDisposicao,
 		gravarModoDecimal,
 		gravarTema,
+		lerDisposicao,
 		lerModoDecimal,
 		lerTema,
+		type Disposicao,
 		type Tema
 	} from '$lib/services/preferencias';
 	import { SessaoDeDesenhos } from '$lib/services/desenhos';
@@ -851,6 +855,14 @@
 		gravarModoDecimal(modo);
 	}
 
+	/** A disposição: a clássica ou a faixa de opções (spec 11, I27); lida ao montar. */
+	let disposicao: Disposicao = $state('classica');
+
+	function toggleRibbon(): void {
+		disposicao = disposicao === 'faixa' ? 'classica' : 'faixa';
+		gravarDisposicao(disposicao);
+	}
+
 	function toggleTheme(): void {
 		tema = tema === 'escuro' ? 'claro' : 'escuro';
 		gravarTema(tema);
@@ -871,6 +883,7 @@
 		definirModoDecimal(modoDecimal);
 		decimalVirgula = modoDecimal === 'virgula';
 		tema = lerTema();
+		disposicao = lerDisposicao();
 
 		// Só no build dos testes (spec 07); sem a variável, o import some do pacote.
 		if (import.meta.env.VITE_NEOCAD_SONDA === '1') {
@@ -985,6 +998,8 @@
 		onFitView={fitDrawingToView}
 		temaClaro={tema === 'claro'}
 		onToggleTheme={toggleTheme}
+		faixa={disposicao === 'faixa'}
+		onToggleRibbon={toggleRibbon}
 		{decimalVirgula}
 		onToggleDecimal={toggleDecimalMode}
 		onToggleMessages={toggleMessagesDock}
@@ -992,7 +1007,18 @@
 		onRunCommand={runMenuCommand}
 	/>
 
-	<ToolBar onRunCommand={runMenuCommand} />
+	{#if disposicao === 'faixa'}
+		<Ribbon
+			onRunCommand={runMenuCommand}
+			onFitView={fitDrawingToView}
+			temaClaro={tema === 'claro'}
+			onToggleTheme={toggleTheme}
+			{decimalVirgula}
+			onToggleDecimal={toggleDecimalMode}
+		/>
+	{:else}
+		<ToolBar onRunCommand={runMenuCommand} />
+	{/if}
 
 	<FileTabs
 		drawingTitle={currentDocument?.docTitle ?? null}
