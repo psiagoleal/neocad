@@ -3,6 +3,7 @@
 	import { onMount } from 'svelte';
 	import AboutScreen from '$lib/components/workspace/AboutScreen.svelte';
 	import ToolBar from '$lib/components/workspace/ToolBar.svelte';
+	import { mensagemDeBloqueios, vigiarBloqueios } from '$lib/services/bloqueios-csp';
 	import Ribbon from '$lib/components/workspace/Ribbon.svelte';
 	import AppTopMenu from '$lib/components/workspace/AppTopMenu.svelte';
 	import FileTabs from '$lib/components/workspace/FileTabs.svelte';
@@ -884,6 +885,10 @@
 		decimalVirgula = modoDecimal === 'virgula';
 		tema = lerTema();
 		disposicao = lerDisposicao();
+		// O que a CSP bloquear vira aviso, com a contagem (spec 09, S6b).
+		const pararDeVigiar = vigiarBloqueios(document, (n) =>
+			pushNotification('warning', mensagemDeBloqueios(n))
+		);
 
 		// Só no build dos testes (spec 07); sem a variável, o import some do pacote.
 		if (import.meta.env.VITE_NEOCAD_SONDA === '1') {
@@ -950,6 +955,7 @@
 		});
 
 		return () => {
+			pararDeVigiar();
 			isDisposed = true;
 			isViewerReady = false;
 			currentDocument = null;

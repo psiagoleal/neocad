@@ -14,7 +14,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 
 const referenceDwgPath = process.env.NEOCAD_REFERENCE_DWG ?? '';
 const referenceDwgName = path.basename(referenceDwgPath);

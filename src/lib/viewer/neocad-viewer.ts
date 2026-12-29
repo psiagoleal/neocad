@@ -22,7 +22,12 @@ import type {
 } from '$lib/types/cad';
 import { buildDocumentSnapshot } from '$lib/services/cad-document';
 
-const DEFAULT_CAD_DATA_BASE_URL = 'https://mlightcad.gitlab.io/cad-data/';
+/**
+ * Onde o upstream busca os dados dele (a lista de fontes, `fonts/fonts.json`): no
+ * próprio app, nunca na rede (ADR 0010; spec 09). A lista vem vazia: o texto sai com
+ * a fonte embutida até haver as fontes próprias (MT-UI-07).
+ */
+const DEFAULT_CAD_DATA_BASE_URL = '/cad-data/';
 const DXF_PARSER_WORKER_URL = '/workers/dxf-parser-worker.js';
 const LIBREDWG_PARSER_WORKER_URL = '/workers/libredwg-parser-worker.js';
 const MTEXT_RENDERER_WORKER_URL = '/workers/mtext-renderer-worker.js';

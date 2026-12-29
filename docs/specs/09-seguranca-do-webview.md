@@ -2,8 +2,8 @@
 
 # 09 — Segurança do webview
 
-- **Estado:** Parcial — S1, S2, S5 e S7 cumpridos (MT-UI-01, 2026-12-29); S3, S3b e S6
-  no MT-UI-02; S4 no MT-UI-03
+- **Estado:** Parcial — S1, S2, S5 e S7 (MT-UI-01) e S3, S3b, S6a e S6b (MT-UI-02)
+  cumpridos, 2026-12-29; falta o S4, manual, no MT-UI-03
 - **Fase:** UI/UX (antes da `v0.2.0`) · **ADRs:** 0003 · **Transversais:** 00
 
 ## Problema e resultado esperado
@@ -36,10 +36,15 @@ Assinatura de binário e atualização automática.
   ponte cai no `postMessage`, a confirmar no S4). Exceção nova entra aqui, com motivo, no
   mesmo commit que a usa.
 - **Sem `'unsafe-inline'` em `style-src`** (medido em 2026-12-29, MT-UI-01): o upstream
-  injeta três `<style>` (a linha de comando dele, o marcador de prendimento e a entrada
-  flutuante), todos de partes que o NeoCAD desliga ou substitui; bloqueados, nada muda
-  na tela, conferido por captura com e sem a política. O único estilo em atributo, o do
-  anunciador de rotas do SvelteKit, foi para a folha de estilos.
+  injeta três `<style>` ao abrir (o da linha de comando dele, `.ml-cli-container`; o da
+  prévia de janela, `.ml-jig-preview-rect`; e o da camada de carregamento,
+  `.ml-ccl-overlay`), de partes que o NeoCAD desliga ou não usa; o SvelteKit põe estilo
+  em atributo no anunciador de rotas (`#svelte-announcer`). Bloqueados, nada muda na
+  tela (captura com e sem a política), mas cada página registraria violação, o que o S3
+  proíbe. **Exceção (MT-UI-02):** os três entram por hash em `style-src-elem` e o do
+  anunciador por hash em `style-src-attr`, com `'unsafe-hashes'`, que só vale para
+  aquele valor exato. Atualizar o upstream ou o SvelteKit pode mudar o conteúdo; o S3
+  acusa, e o hash novo entra aqui no mesmo commit.
 - **Restrições além do mínimo:** `object-src 'none'`, `base-uri 'self'`,
   `form-action 'none'` e `frame-ancestors 'none'`.
 - **A partida do SvelteKit sai do HTML:** o SvelteKit põe a partida do app num script
@@ -54,7 +59,14 @@ Assinatura de binário e atualização automática.
   aparecem no console sem bloquear.
 - **Achado da medição:** o upstream busca `fonts.json` em `mlightcad.gitlab.io`, isto é,
   o app ia à internet ao abrir um desenho com texto. A política bloqueia, e o texto sai
-  igual, com a fonte embutida; as fontes próprias são o MT-UI-07.
+  igual, com a fonte embutida; as fontes próprias são o MT-UI-07. A URL vinha da
+  configuração do próprio NeoCAD (`baseUrl` do upstream), contra o ADR 0010; desde o
+  MT-UI-02 ela aponta para o app (`/cad-data/`), que traz uma lista de fontes vazia.
+- **O S6 foi dividido** (2026-12-29, MT-UI-02): medido, o upstream não busca o arquivo
+  de uma `IMAGE` (só anota a imagem como ausente) nem segue links; o arquivo que
+  dispara busca remota, que o S6 previa, não acontece. Ficaram a prova de que não há
+  busca (S6a) e o aviso de qualquer bloqueio da política (S6b), para o dia em que algo
+  tentar.
 
 ## Permissões
 
@@ -72,9 +84,10 @@ Assinatura de binário e atualização automática.
 | --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | S1  | A configuração do Tauri DEVE declarar uma CSP em que `default-src`, `script-src`, `connect-src` e `img-src` contêm apenas `'self'`, mais `blob:`/`data:` e `'wasm-unsafe-eval'` onde a lista de exceções desta spec permitir; nenhuma diretiva DEVE conter o token `'unsafe-eval'`, `*` ou origem remota, e `'unsafe-inline'` só pode aparecer onde a lista de exceções o prevê. | `pnpm test -- security` (a criar), lendo a política diretiva a diretiva, token a token                                                                                                                                                        |
 | S2  | O servidor dos E2E DEVE servir `build/` com a CSP do `tauri.conf.json` no cabeçalho `Content-Security-Policy`, sem alteração (mesma string); o servidor de desenvolvimento DEVE mandar a mesma string em `Content-Security-Policy-Report-Only`.                                                                                                                                  | `pnpm test:e2e -- security` (a criar): lê o cabeçalho `Content-Security-Policy` da resposta e compara com o `tauri.conf.json`                                                                                                                 |
-| S3  | QUANDO os E2E abrem cada fixture, nenhum evento `securitypolicyviolation` DEVE ocorrer; a asserção vale para toda a suíte, exceto o teste de S3b.                                                                                                                                                                                                                                | `pnpm test:e2e`: asserção automática que falha o teste ao capturar o evento (a criar)                                                                                                                                                         |
+| S3  | QUANDO os E2E abrem cada fixture, nenhum evento `securitypolicyviolation` DEVE ocorrer, nem mensagem de violação de CSP no console (que pega também as dos workers); a asserção vale para toda a suíte, exceto os testes que declaram esperar violação (S3b, S6b).                                                                                                               | `pnpm test:e2e`: asserção automática que falha o teste ao capturar o evento (a criar)                                                                                                                                                         |
 | S3b | QUANDO uma página tenta executar script inline ou carregar recurso de origem remota, o webview DEVE bloquear.                                                                                                                                                                                                                                                                    | `pnpm test:e2e -- security` (a criar): injeta as duas tentativas e espera o evento de violação                                                                                                                                                |
 | S4  | QUANDO o app empacotado abre `e2e/fixtures/minimal.dxf` e o DWG de referência local, a contagem de entidades exibida DEVE ser maior que zero e o console NÃO DEVE registrar violação de CSP.                                                                                                                                                                                     | roteiro manual em `make dist-test`, Linux e Windows, com o console do webview aberto (build de depuração), resultado registrado no handoff — único critério manual desta spec, porque o app empacotado não expõe o console a teste automático |
-| S6  | QUANDO um arquivo aberto referencia recurso remoto (imagem ou link), o recurso DEVE ser bloqueado e a área de mensagens DEVE informar quantos recursos não foram carregados.                                                                                                                                                                                                     | `pnpm test:e2e -- security` com fixture sintética que referencia imagem remota (a criar)                                                                                                                                                      |
+| S6a | QUANDO um arquivo aberto referencia imagem externa (entidade `IMAGE`, com arquivo de origem remoto), o NeoCAD NÃO DEVE buscá-la: nenhum pedido de rede para fora do app.                                                                                                                                                                                                         | `pnpm test:e2e -- security` com fixture sintética `image-remota.dxf`, contando os pedidos da página                                                                                                                                           |
+| S6b | QUANDO a política bloquear recursos, a área de mensagens DEVE informar quantos foram bloqueados, num aviso só para os bloqueios que chegam juntos (1 s).                                                                                                                                                                                                                         | `pnpm test:e2e -- security`: provoca dois bloqueios e lê o aviso                                                                                                                                                                              |
 | S7  | O `index.html` do build NÃO DEVE ter script inline: a partida do SvelteKit DEVE ir num arquivo de `_app/`, carregado por `<script src>`, e o app DEVE abrir sob a política.                                                                                                                                                                                                      | `pnpm test partida-externa`; `pnpm test:e2e -- security`                                                                                                                                                                                      |
 | S5  | `capabilities/default.json` DEVE conter exatamente as permissões listadas na seção "Permissões" desta spec.                                                                                                                                                                                                                                                                      | `pnpm test -- security` compara as duas listas (a criar)                                                                                                                                                                                      |

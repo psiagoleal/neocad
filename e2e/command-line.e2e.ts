@@ -11,7 +11,7 @@
  */
 
 import path from 'node:path';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 import { pixel, pixelLivre } from './vista';
 
 const FIXTURE = path.join(process.cwd(), 'e2e/fixtures/minimal.dxf');

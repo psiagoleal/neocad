@@ -51,6 +51,20 @@ entram depois do ADR 0008.
 - **Critério de aceite:** S3, S3b, S6 — `pnpm test:e2e` verde.
 - **Fora de escopo:** S4.
 - **Depende de:** MT-UI-01.
+- **Resultado (2026-12-29):** S3, S3b, S6a e S6b na spec 09. `e2e/fixtures.ts` dá a
+  toda a suíte um `test` que reprova qualquer violação de CSP, pelo evento no documento
+  e pelo console (que pega os workers); os testes que a provocam declaram
+  `violacoesEsperadas`. Ligada, a guarda reprovou 81 testes: cada página registrava
+  cinco violações. Duas causas: (1) a busca de `fonts.json` em `mlightcad.gitlab.io`,
+  que vinha da configuração do próprio NeoCAD (`baseUrl`, contra o ADR 0010) e agora
+  aponta para o app, com `static/cad-data/fonts/fonts.json` vazio (o texto sai igual);
+  (2) três `<style>` do upstream e o estilo em atributo do anunciador do SvelteKit, que
+  entraram por hash (`style-src-elem`, e `style-src-attr` com `'unsafe-hashes'`), com o
+  motivo na lista de exceções. **O S6 foi dividido:** medido, o upstream não busca o
+  arquivo de uma `IMAGE` nem segue links; ficaram o S6a (fixture sintética
+  `image-remota.dxf`, sem pedido para fora do app) e o S6b (todo bloqueio vira aviso com
+  a contagem, `services/bloqueios-csp.ts`). O S3b prova que script inline não roda e
+  imagem remota não carrega.
 
 ### MT-UI-03: Conferir a CSP no app empacotado
 

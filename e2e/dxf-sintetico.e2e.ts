@@ -13,7 +13,7 @@
  */
 
 import { writeFile } from 'node:fs/promises';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 import { gerarDxfSintetico } from '../scripts/gerar-dxf-sintetico.mjs';
 
 /** Abre um DXF pelo diálogo de arquivo, sem esperar nada depois do clique. */

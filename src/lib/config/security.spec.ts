@@ -34,6 +34,14 @@ const PERMITIDO: Record<string, string[]> = {
 	'img-src': ["'self'", 'blob:', 'data:'],
 	'font-src': ["'self'", 'data:'],
 	'style-src': ["'self'"],
+	// Os três <style> do upstream e o estilo do anunciador do SvelteKit, por hash.
+	'style-src-elem': [
+		"'self'",
+		"'sha256-1GOsfmfHYpizCVFWSjBTzgAEDegql7oQtd0Wl9mxEgs='",
+		"'sha256-a8U1uEiTOTW7fqSBi7eDr06NhOCVRNwLcE/L7lwzFVA='",
+		"'sha256-epk6TYS5+JyL8yASlniTYNG7T4qvChSKYzOWy5RrVUk='"
+	],
+	'style-src-attr': ["'unsafe-hashes'", "'sha256-S8qMpvofolR8Mpjy4kQvEm7m1q8clzU4dfDH0AmvZjo='"],
 	'object-src': ["'none'"],
 	'base-uri': ["'self'"],
 	'form-action': ["'none'"],

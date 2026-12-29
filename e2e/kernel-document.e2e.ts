@@ -14,7 +14,7 @@
  */
 
 import path from 'node:path';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 
 const FIXTURES = path.join(process.cwd(), 'e2e/fixtures');
 
