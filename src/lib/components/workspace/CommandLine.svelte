@@ -179,18 +179,57 @@
 		texto = indiceRecente === -1 ? '' : recentes[indiceRecente];
 	}
 
+	/** Onde `Enter` e `Espaço` já fazem algo próprio e não vão para a linha (C14). */
+	const CONTROLES =
+		'button, a[href], select, summary, [role="button"], [role="tab"], [role^="menuitem"], [role="option"]';
+
+	/** A linha está à vista: fora dela (aba `Início`), a tecla não vem para cá (C15). */
+	function linhaAVista(): boolean {
+		// A tela escondida marca `aria-hidden` na hora; a visibilidade só muda ao fim da
+		// transição.
+		return entradaEl != null && entradaEl.closest('[aria-hidden="true"]') == null;
+	}
+
+	async function levarAoFim(): Promise<void> {
+		entradaEl?.focus();
+		await tick();
+		entradaEl?.setSelectionRange(texto.length, texto.length);
+	}
+
 	/**
-	 * `Delete` fora de campo de texto, sem comando em curso e com seleção, apaga
-	 * como o ERASE (spec 10, E3).
+	 * As teclas dadas fora da linha (spec 08, C13–C15): `Delete` com seleção apaga como
+	 * o ERASE (spec 10, E3); uma tecla de texto começa a entrada na linha; `Enter` e
+	 * `Espaço` fora de um controle agem como na linha. Campo de texto, caixa de diálogo
+	 * aberta, a aba `Início` e teclas com `Ctrl`, `Alt` ou `Meta` ficam de fora.
 	 */
 	function aoTeclarNoDocumento(evento: KeyboardEvent): void {
 		const alvo = evento.target as HTMLElement | null;
+		if (alvo === entradaEl) return;
 		const emCampo =
-			alvo?.tagName === 'INPUT' || alvo?.tagName === 'TEXTAREA' || alvo?.isContentEditable;
-		if (evento.key !== 'Delete' || emCampo || motor.emCurso != null) return;
-		if (selecionados().length === 0) return;
+			alvo?.tagName === 'INPUT' ||
+			alvo?.tagName === 'TEXTAREA' ||
+			alvo?.tagName === 'SELECT' ||
+			alvo?.isContentEditable;
+		if (evento.key === 'Delete') {
+			if (emCampo || motor.emCurso != null || selecionados().length === 0) return;
+			evento.preventDefault();
+			confirmar('_ERASE');
+			return;
+		}
+		if (emCampo || evento.defaultPrevented || evento.isComposing) return;
+		if (evento.ctrlKey || evento.altKey || evento.metaKey) return;
+		if (!linhaAVista() || document.querySelector('[role="dialog"], dialog[open]') != null) return;
+
+		if (evento.key === 'Enter' || evento.key === ' ') {
+			if (alvo?.closest(CONTROLES)) return;
+			evento.preventDefault();
+			confirmar(texto);
+			return;
+		}
+		if (evento.key.length !== 1) return;
 		evento.preventDefault();
-		confirmar('_ERASE');
+		texto += evento.key;
+		void levarAoFim();
 	}
 
 	function aoTeclar(evento: KeyboardEvent): void {

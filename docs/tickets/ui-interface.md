@@ -294,3 +294,12 @@ o tema, a barra de status, a barra de ferramentas e, por último, a faixa de op�
 - **Critério de aceite:** critérios EARS na spec 08 antes de implementar.
 - **Fora de escopo:** atalhos de teclado novos.
 - **Depende de:** MT-UI-09.
+- **Resultado (2026-12-29):** critérios C13–C15 na spec 08. Com a aba do desenho à
+  mostra, sem diálogo aberto e o foco fora de campo de texto, uma tecla de texto sem
+  `Ctrl`, `Alt` ou `Meta` entra no fim da linha e leva o foco para ela; `Enter` e
+  `Espaço` fora de um controle (botão, link, aba, item de menu) agem como na linha, o
+  que permite encerrar uma `LINE` feita com cliques sem voltar à linha. `Delete` e `Esc`
+  seguem como estavam. Achado no teste: logo depois de clicar na aba `Início` a tela do
+  desenho ainda conta como visível (a visibilidade muda ao fim da transição), e a letra
+  ia para a linha; a condição passou a ser o `aria-hidden` da tela, que muda na hora. O
+  texto da ajuda `Comandos CAD` deixou de dizer "abaixo do desenho".

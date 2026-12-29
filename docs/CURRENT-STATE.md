@@ -13,7 +13,8 @@
 - **Data:** 2026-12-29
 - **Branch:** `feat/kernel-cad-k3` · PR em rascunho
   [#2](https://github.com/psiagoleal/neocad/pull/2)
-- **Commit:** `16b8977` (MT-UI-16); antes, `46593cb` (MT-UI-15)
+- **Commit:** o do MT-UI-17, feito pelo mantenedor (o hash entra na rodada seguinte);
+  antes, `16b8977` (MT-UI-16)
 - **Estado da árvore:** limpa após o commit · **DoD:** ver a mensagem do commit
   (`pnpm build` com o orçamento, `pnpm lint`, `pnpm check`, `pnpm test`, `make e2e`)
 
@@ -24,11 +25,17 @@
   as linhas daquele comando, em curso e por 5 s depois. As abas de espaço foram para uma
   faixa abaixo do desenho, sempre presente (com `Model` no desenho novo). Na janela de
   1280×720 o desenho foi de 574 para 642 px. Critérios I9–I12 na spec 11.
+- **MT-UI-17:** com o desenho à mostra, digitar em qualquer lugar vai para a linha de
+  comando; `Enter` e `Espaço` fora de um controle agem como na linha. Campo de texto,
+  diálogo aberto, a aba `Início` e teclas com `Ctrl`/`Alt`/`Meta` ficam de fora.
+  Critérios C13–C15 na spec 08.
 - Corrigido: o selo de mensagens não lidas fazia a barra de menus crescer ao chegar a
   primeira mensagem, mudando a altura do desenho; a barra tem altura fixa.
 - Testes de clique: `e2e/vista.ts` (comum a `command-line` e `kernel-view`) afasta a
   vista quando o ponto cai fora da tela ou embaixo da linha flutuante.
 - Sem gateway (o mantenedor está sem acesso): testes e revisão feitos por mim.
+- Os comandos `git` que alteram o repositório agora são rodados pelo mantenedor (hooks
+  barram o agente); o agente entrega os comandos prontos.
 - A rodada anterior (MT-UI-15) está no
   [arquivo](handoff-arquivo.md#rodada-de-2026-11-28-casca-compacta).
 
@@ -47,8 +54,7 @@
 
 ## Próximo passo sugerido
 
-1. MT-UI-17 (digitar em qualquer lugar vai para a linha de comando), com os critérios
-   EARS na spec 08 antes.
+1. Registrar aqui o hash do commit do MT-UI-17.
 2. MT-UI-10 (barra de menus clássica), MT-UI-11 a 14.
 3. MT-KV-17 (abertura em ~7 s no WebKitGTK), medindo por etapa.
 

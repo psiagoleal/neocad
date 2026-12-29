@@ -72,8 +72,9 @@
 			</header>
 
 			<p class="command-dialog-hint">
-				Digite na linha de comando, abaixo do desenho, o nome em inglês, o nome em português ou o
-				apelido. Os que ainda não estão disponíveis respondem "ainda não disponível".
+				Comece a digitar com o desenho à mostra, sem clicar na linha de comando: o nome em inglês, o
+				nome em português ou o apelido. Os que ainda não estão disponíveis respondem "ainda não
+				disponível".
 			</p>
 
 			<div class="command-dialog-filter">

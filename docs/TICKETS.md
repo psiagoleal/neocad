@@ -37,8 +37,6 @@ UI começa pelo que não depende de KV.
       N1 no app empacotado: 100 mil abrem em ~7 s no WebKitGTK.
 - [ ] [MT-KV-15b](tickets/kv-kernel-e-o-que-se-ve.md#mt-kv-15b-verificação-na-nvidia-windows) —
       verificação na NVIDIA, Windows — bloqueado por máquina Windows com NVIDIA.
-- [ ] [MT-UI-17](tickets/ui-interface.md#mt-ui-17-digitar-em-qualquer-lugar-vai-para-a-linha-de-comando) —
-      digitar em qualquer lugar vai para a linha de comando.
 - [ ] [MT-UI-10](tickets/ui-interface.md#mt-ui-10-barra-de-menus-clássica) —
       barra de menus clássica do AutoCAD.
 - [ ] [MT-UI-11](tickets/ui-interface.md#mt-ui-11-tema-escuro-por-padrão) —
@@ -62,6 +60,8 @@ UI começa pelo que não depende de KV.
 
 ## Concluídos
 
+- [x] [MT-UI-17](tickets/ui-interface.md#mt-ui-17-digitar-em-qualquer-lugar-vai-para-a-linha-de-comando) —
+      digitar em qualquer lugar vai para a linha de comando.
 - [x] [MT-UI-16](tickets/ui-interface.md#mt-ui-16-linha-de-comando-flutuante-com-histórico-sob-demanda) —
       linha de comando flutuante, histórico sob demanda, abas de espaço embaixo.
 - [x] [MT-UI-15](tickets/ui-interface.md#mt-ui-15-casca-compacta-a-área-de-desenho-ocupa-a-janela) —

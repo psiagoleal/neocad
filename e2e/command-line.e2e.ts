@@ -467,3 +467,90 @@ test.describe('histórico sob demanda (spec 11, I10, I11)', () => {
 		await expect(eco).toBeHidden({ timeout: 8_000 });
 	});
 });
+
+test.describe('digitar em qualquer lugar vai para a linha (C13–C15)', () => {
+	async function novo(page: Page) {
+		await page.goto('/');
+		const tela = page.locator('canvas[data-tela="kernel"]');
+		await expect(tela).toBeVisible();
+		const linha = page.getByRole('textbox', { name: 'Linha de comando' });
+		await expect(linha).toHaveAttribute('data-prompt', LIVRE);
+		await linha.blur();
+		await expect(linha).not.toBeFocused();
+		return { tela, linha };
+	}
+
+	test('a primeira tecla de texto já começa a entrada (C13)', async ({ page }) => {
+		test.setTimeout(60_000);
+		const { linha } = await novo(page);
+		await page.keyboard.type('L');
+		await expect(linha).toBeFocused();
+		await expect(linha).toHaveValue('L');
+		await page.keyboard.press('Enter');
+		await expect(linha).toHaveAttribute('data-prompt', PRIMEIRO);
+
+		// Também com o foco num botão (a aba do desenho), a letra vai para a linha.
+		await page.keyboard.press('Escape');
+		await page
+			.getByRole('tablist', { name: 'Desenhos abertos' })
+			.getByRole('tab', { name: 'Desenho1' })
+			.click();
+		await page.keyboard.type('ci');
+		await expect(linha).toBeFocused();
+		await expect(linha).toHaveValue('ci');
+	});
+
+	test('Enter e Espaço fora da linha agem como na linha (C14)', async ({ page }) => {
+		test.setTimeout(60_000);
+		const { tela, linha } = await novo(page);
+		await page.keyboard.type('L');
+		await page.keyboard.press('Enter');
+		const caixa = (await tela.boundingBox())!;
+		const cx = caixa.x + caixa.width / 2;
+		const cy = caixa.y + caixa.height / 2;
+		await page.mouse.click(cx - 100, cy);
+		await page.mouse.click(cx + 100, cy);
+		await expect(tela).toHaveAttribute('data-entidades', '1');
+
+		await linha.blur();
+		await page.keyboard.press('Enter');
+		await expect(linha).toHaveAttribute('data-prompt', LIVRE);
+		await linha.blur();
+		await page.keyboard.press(' ');
+		await expect(linha).toHaveAttribute('data-prompt', PRIMEIRO);
+	});
+
+	test('Ctrl, Alt, campo de texto, diálogo e a aba Início não vão para a linha (C15)', async ({
+		page
+	}) => {
+		test.setTimeout(60_000);
+		const { linha } = await novo(page);
+		await page.keyboard.press('Control+k');
+		await page.keyboard.press('Alt+x');
+		await expect(linha).toHaveValue('');
+		await expect(linha).not.toBeFocused();
+
+		await page.getByRole('button', { name: 'Ajuda' }).click();
+		await page.getByRole('button', { name: 'Comandos CAD' }).click();
+		const dialogo = page.getByRole('dialog', { name: 'Referência de comandos CAD' });
+		await expect(dialogo).toBeVisible();
+		await dialogo.click({ position: { x: 5, y: 5 } });
+		await page.keyboard.type('xy');
+		await expect(linha).toHaveValue('');
+		const filtro = page.getByRole('searchbox', { name: 'Filtrar comandos' });
+		await filtro.click();
+		await page.keyboard.type('line');
+		await expect(filtro).toHaveValue('line');
+		await expect(linha).toHaveValue('');
+		await dialogo.getByRole('button', { name: 'Fechar' }).click();
+		await expect(dialogo).toBeHidden();
+
+		await page
+			.getByRole('tablist', { name: 'Desenhos abertos' })
+			.getByRole('tab', { name: 'Início' })
+			.click();
+		await page.keyboard.type('L');
+		// Escondida, a linha sai da árvore de acessibilidade: vai pelo seletor.
+		await expect(page.locator('input[aria-label="Linha de comando"]')).toHaveValue('');
+	});
+});
