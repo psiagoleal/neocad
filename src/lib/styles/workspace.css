@@ -41,7 +41,7 @@
 
 .top-menu .menu-trigger:hover,
 .top-menu .utility-button:hover {
-	background: rgba(127, 179, 255, 0.12);
+	background: var(--color-hover);
 }
 
 .menu-brand,
@@ -83,7 +83,7 @@
 	gap: 0;
 	padding: 0.25rem;
 	border-radius: 3px;
-	background: rgba(8, 20, 37, 0.98);
+	background: var(--color-menu-bg);
 	border: 1px solid var(--color-border-strong);
 	backdrop-filter: blur(12px);
 	box-shadow: var(--shadow-menu);
@@ -99,7 +99,7 @@
 
 .menu-divider {
 	height: 1px;
-	background: rgba(127, 179, 255, 0.16);
+	background: var(--color-border-strong);
 	margin: 0.15rem 0;
 }
 
@@ -124,11 +124,11 @@
 }
 
 .menu-item:hover:not(:disabled) {
-	background: rgba(127, 179, 255, 0.16);
+	background: var(--color-hover);
 }
 
 .menu-item-secondary {
-	background: rgba(255, 255, 255, 0.04);
+	background: var(--color-surface-muted);
 }
 
 .menu-empty-copy {
@@ -173,7 +173,7 @@
 	align-items: baseline;
 	padding: 0.25rem 0.6rem;
 	border-radius: 3px;
-	background: rgba(8, 20, 37, 0.85);
+	background: var(--color-overlay);
 	border: 1px solid var(--color-border);
 	font-size: 0.8rem;
 	pointer-events: none;
@@ -188,11 +188,11 @@
 	flex: 1 1 auto;
 	min-height: 0;
 	overflow: hidden;
-	background: #081121;
+	background: var(--color-desenho);
 }
 
 .viewer-surface.drag-active {
-	outline: 2px dashed rgba(135, 184, 255, 0.8);
+	outline: 2px dashed var(--color-accent);
 	outline-offset: -0.35rem;
 }
 
@@ -217,20 +217,18 @@
 }
 
 .viewer-overlay {
-	background:
-		radial-gradient(circle at center, rgba(127, 179, 255, 0.14), transparent 34%),
-		rgba(8, 17, 33, 0.76);
+	background: var(--color-overlay);
 	pointer-events: none;
 }
 
 .viewer-overlay p {
 	max-width: 32rem;
 	line-height: 1.55;
-	color: #cfddf8;
+	color: var(--color-text-muted);
 }
 
 .drop-overlay {
-	background: rgba(7, 17, 31, 0.76);
+	background: var(--color-overlay);
 	backdrop-filter: blur(8px);
 }
 
@@ -315,7 +313,7 @@
 	align-items: center;
 	justify-content: center;
 	padding: var(--space-6);
-	background: rgba(4, 12, 24, 0.55);
+	background: var(--color-overlay);
 	backdrop-filter: blur(2px);
 	z-index: var(--z-menu);
 }
@@ -437,7 +435,7 @@
 .command-status {
 	margin-left: auto;
 	font-size: 0.75rem;
-	color: #8fd19e;
+	color: var(--color-ok);
 	white-space: nowrap;
 }
 

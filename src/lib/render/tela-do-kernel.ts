@@ -35,7 +35,8 @@ import {
 	type Vista
 } from './vista';
 
-const FUNDO_ESCURO: Rgb = [8, 17, 33];
+/** O fundo do espaço-modelo no tema escuro do AutoCAD (spec 11, I17). */
+const FUNDO_ESCURO: Rgb = [33, 40, 48];
 const FUNDO_CLARO: Rgb = [246, 248, 251];
 
 /** Botão do meio do mouse, o do pan (spec 07). */

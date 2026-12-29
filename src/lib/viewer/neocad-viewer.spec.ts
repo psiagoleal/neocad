@@ -200,7 +200,7 @@ describe('aplicarFundoDoUpstream', () => {
 	it('no escuro, o fundo é o do tema e a cor 7 é branca, já desenhada ou nova', () => {
 		const { vista, estado, frenteNova } = vistaFalsa();
 		aplicarFundoDoUpstream(vista, true);
-		expect(estado).toEqual({ limpeza: 0x081121, frenteExistente: 0xffffff });
+		expect(estado).toEqual({ limpeza: 0x212830, frenteExistente: 0xffffff });
 		expect(frenteNova()).toBe(0xffffff);
 	});
 

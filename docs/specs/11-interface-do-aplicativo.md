@@ -4,8 +4,8 @@
 
 - **Estado:** Parcial, com critérios para: abertura no desenho novo e aba `Início`
   (I1–I4, 2026-11-04); casca compacta (I5–I8, 2026-11-28); linha de comando flutuante e
-  abas de espaço embaixo (I9–I12); barra de menus clássica (I13–I16, 2026-12-29). Os
-  demais itens ganham critérios quando o ticket abrir.
+  abas de espaço embaixo (I9–I12); barra de menus clássica (I13–I16, 2026-12-29); tema
+  (I17–I20, 2026-12-29). Os demais itens ganham critérios quando o ticket abrir.
 - **Fase:** UI/UX · **ADRs:** 0007, 0008 · **Relacionadas:** 07, 08, 10
 
 ## Problema e resultado esperado
@@ -119,3 +119,19 @@ ajuda.
 | I14 | `Desenhar` e `Modificar` DEVEM ter um item para cada comando do registro, e só eles, na ordem do AutoCAD: `Desenhar > Linha`; `Modificar > Apagar, Copiar, Espelhar, Deslocamento, Mover, Rotacionar, Escala, Aparar, Estender, Chanfro, Concordância`.                                                                                                                                      | `pnpm test menus`; `pnpm test:e2e home` |
 | I15 | QUANDO o usuário escolhe um item de `Desenhar` ou `Modificar`, o comando DEVE começar como se fosse digitado com o nome em inglês e o prefixo `_` (o eco `Comando: _LINE` no histórico e o prompt do comando), também a partir da aba `Início`, que dá lugar à do desenho; SE há um comando em curso, ENTÃO ele DEVE ser cancelado antes, com o `*Cancelado*` no histórico, como no AutoCAD. | `pnpm test:e2e command-line`            |
 | I16 | `Arquivo` DEVE chamar o item de abrir de `Abrir...`, como no AutoCAD. `Janela` DEVE listar `Início` e o desenho aberto, pelo nome, com o que está à mostra marcado (`aria-checked`); escolher um DEVE mostrá-lo, como a aba (I2).                                                                                                                                                            | `pnpm test:e2e home`                    |
+
+## Critérios de aceite (EARS) — tema
+
+O escuro é cinza, como o do AutoCAD: a interface em cinzas neutros e o fundo do desenho
+em `rgb(33, 40, 48)`, o do espaço-modelo do AutoCAD. O claro tem interface em cinzas
+claros e fundo do desenho `rgb(246, 248, 251)`. O tema vale para a interface e o
+desenho juntos; não há fundo separado. As cores ficam em variáveis de CSS
+(`src/lib/styles/tokens.css`), uma tabela por tema, e o tema mostrado fica no atributo
+`data-tema` do elemento `html`.
+
+| id  | critério                                                                                                                                                                                                                                                                | prova                                          |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| I17 | QUANDO o NeoCAD abre sem tema gravado, a interface DEVE estar no tema escuro (`data-tema="escuro"`, fundo da página cinza, sem matiz azul) e o fundo do desenho DEVE ser `rgb(33, 40, 48)`.                                                                             | `pnpm test:e2e home`                           |
+| I18 | `Exibir` DEVE ter o item `Tema claro`, marcado (`aria-checked`) quando o claro está à mostra. QUANDO o usuário o escolhe, a interface e o fundo do desenho DEVEM passar ao outro tema juntos, sem reabrir o desenho.                                                    | `pnpm test:e2e home`                           |
+| I19 | QUANDO o NeoCAD abre de novo, o tema DEVE ser o último escolhido, como o modo decimal (spec 10, D10). SE o gravado não puder ser lido ou não for um tema, ENTÃO o tema DEVE ser o escuro; SE não houver onde gravar, ENTÃO a escolha DEVE valer só na sessão, sem erro. | `pnpm test preferencias`; `pnpm test:e2e home` |
+| I20 | Nos dois temas, o texto da barra de menus, dos itens de menu abertos, das abas, da linha de comando (prompt, entrada e histórico, sobre o fundo do desenho) e da tela `Início` DEVE ter contraste de ao menos 4,5:1 com o fundo atrás dele (WCAG 2.1 AA, texto normal). | `pnpm test:e2e home`                           |

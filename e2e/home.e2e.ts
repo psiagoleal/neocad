@@ -10,6 +10,7 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
+import { contrastes } from './contraste';
 
 const LIVRE = 'Comando:';
 
@@ -231,7 +232,7 @@ test.describe('casca compacta (I5–I8)', () => {
 
 		await page.getByRole('button', { name: 'Exibir' }).click();
 		await expect(page.getByRole('button', { name: 'Ajustar vista ao desenho' })).toBeVisible();
-		await expect(page.getByRole('button', { name: 'Alternar fundo do canvas' })).toBeVisible();
+		await expect(page.getByRole('menuitemcheckbox', { name: 'Tema claro' })).toBeVisible();
 		await page.getByRole('button', { name: 'Arquivo' }).click();
 		await expect(page.getByRole('button', { name: 'Abrir...' })).toBeVisible();
 		await page.keyboard.press('Escape');
@@ -397,4 +398,132 @@ test.describe('barra de menus clássica (I13, I14, I16)', () => {
 			'true'
 		);
 	});
+});
+
+type Rgb = [number, number, number];
+const DESENHO_ESCURO: Rgb = [33, 40, 48];
+const DESENHO_CLARO: Rgb = [246, 248, 251];
+
+/** A cor que a página mostra num ponto livre do desenho, perto do canto de cima. */
+async function corDoDesenho(page: Page): Promise<Rgb> {
+	const caixa = (await page.locator('canvas[data-tela="kernel"]').boundingBox())!;
+	const png = await page.screenshot({
+		clip: { x: caixa.x + 30, y: caixa.y + 30, width: 1, height: 1 }
+	});
+	return page.evaluate(async (dados) => {
+		const imagem = new Image();
+		imagem.src = `data:image/png;base64,${dados}`;
+		await imagem.decode();
+		const canvas = document.createElement('canvas');
+		canvas.width = canvas.height = 1;
+		const ctx = canvas.getContext('2d')!;
+		ctx.drawImage(imagem, 0, 0);
+		const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data;
+		return [r, g, b] as [number, number, number];
+	}, png.toString('base64'));
+}
+
+function perto(cor: Rgb, esperada: Rgb): boolean {
+	return cor.every((v, i) => Math.abs(v - esperada[i]) <= 2);
+}
+
+async function fundoDaPagina(page: Page): Promise<Rgb> {
+	return page.evaluate(() => {
+		const n = getComputedStyle(document.body)
+			.backgroundColor.match(/[\d.]+/g)!
+			.map(Number);
+		return [n[0], n[1], n[2]] as [number, number, number];
+	});
+}
+
+async function escolherTemaClaro(page: Page) {
+	await page.getByRole('button', { name: 'Exibir', exact: true }).click();
+	await page.getByRole('menuitemcheckbox', { name: 'Tema claro' }).click();
+}
+
+test.describe('tema (I17–I20)', () => {
+	test('abre no escuro: interface cinza e desenho rgb(33, 40, 48) (I17)', async ({ page }) => {
+		await page.goto('/');
+		await expect(page.locator('canvas[data-tela="kernel"]')).toBeVisible();
+		await expect(page.locator('html')).toHaveAttribute('data-tema', 'escuro');
+
+		const [r, g, b] = await fundoDaPagina(page);
+		expect(Math.max(r, g, b) - Math.min(r, g, b)).toBeLessThanOrEqual(16);
+		expect(Math.max(r, g, b)).toBeLessThanOrEqual(80);
+		await expect.poll(async () => perto(await corDoDesenho(page), DESENHO_ESCURO)).toBe(true);
+	});
+
+	test('Exibir > Tema claro troca interface e desenho juntos, e volta (I18)', async ({ page }) => {
+		await page.goto('/');
+		await expect(page.locator('canvas[data-tela="kernel"]')).toBeVisible();
+		await page.getByRole('button', { name: 'Exibir', exact: true }).click();
+		const item = page.getByRole('menuitemcheckbox', { name: 'Tema claro' });
+		await expect(item).toHaveAttribute('aria-checked', 'false');
+		await item.click();
+
+		await expect(page.locator('html')).toHaveAttribute('data-tema', 'claro');
+		expect(Math.min(...(await fundoDaPagina(page)))).toBeGreaterThanOrEqual(200);
+		await expect.poll(async () => perto(await corDoDesenho(page), DESENHO_CLARO)).toBe(true);
+
+		await page.getByRole('button', { name: 'Exibir', exact: true }).click();
+		await expect(item).toHaveAttribute('aria-checked', 'true');
+		await item.click();
+		await expect(page.locator('html')).toHaveAttribute('data-tema', 'escuro');
+		await expect.poll(async () => perto(await corDoDesenho(page), DESENHO_ESCURO)).toBe(true);
+	});
+
+	test('o tema escolhido volta ao reabrir; gravado estranho cai no escuro (I19)', async ({
+		page
+	}) => {
+		await page.goto('/');
+		await expect(page.locator('canvas[data-tela="kernel"]')).toBeVisible();
+		await escolherTemaClaro(page);
+		await expect(page.locator('html')).toHaveAttribute('data-tema', 'claro');
+
+		await page.reload();
+		await expect(page.locator('canvas[data-tela="kernel"]')).toBeVisible();
+		await expect(page.locator('html')).toHaveAttribute('data-tema', 'claro');
+		await expect.poll(async () => perto(await corDoDesenho(page), DESENHO_CLARO)).toBe(true);
+
+		await page.evaluate(() => window.localStorage.setItem('neocad.tema', 'roxo'));
+		await page.reload();
+		await expect(page.locator('canvas[data-tela="kernel"]')).toBeVisible();
+		await expect(page.locator('html')).toHaveAttribute('data-tema', 'escuro');
+	});
+
+	for (const tema of ['escuro', 'claro'] as const) {
+		test(`texto com contraste de ao menos 4,5:1 no tema ${tema} (I20)`, async ({ page }) => {
+			await page.goto('/');
+			await expect(page.locator('canvas[data-tela="kernel"]')).toBeVisible();
+			if (tema === 'claro') await escolherTemaClaro(page);
+			await expect(page.locator('html')).toHaveAttribute('data-tema', tema);
+			const desenho = tema === 'escuro' ? DESENHO_ESCURO : DESENHO_CLARO;
+			// Linha de comando, com o histórico do comando à mostra.
+			await digitar(page, 'LINE');
+			await page.keyboard.press('Escape');
+			const linha = await contrastes(
+				page,
+				'.linha-de-comando .prompt, .linha-de-comando input, .linha-de-comando li',
+				desenho
+			);
+			// Barra de menus, um menu aberto e as abas.
+			await page.getByRole('button', { name: 'Exibir', exact: true }).click();
+			const menus = await contrastes(
+				page,
+				'.top-menu .menu-trigger, .menu-dropdown .menu-item, [role="tab"]',
+				desenho
+			);
+			await page.keyboard.press('Escape');
+			// A tela Início.
+			await abas(page).getByRole('tab', { name: 'Início' }).click();
+			await expect(page.locator('.home-grid h2').first()).toBeVisible();
+			const inicio = await contrastes(page, '.home-grid *', desenho);
+
+			const medidos = [...linha, ...menus, ...inicio];
+			for (const area of [linha, menus, inicio]) {
+				expect(area.length, JSON.stringify(medidos)).toBeGreaterThan(0);
+			}
+			expect(medidos.filter((m) => m.razao < 4.5)).toEqual([]);
+		});
+	}
 });

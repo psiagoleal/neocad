@@ -8,7 +8,14 @@
  */
 
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { lerModoDecimal, gravarModoDecimal, CHAVE_MODO_DECIMAL } from './preferencias';
+import {
+	lerModoDecimal,
+	gravarModoDecimal,
+	CHAVE_MODO_DECIMAL,
+	lerTema,
+	gravarTema,
+	CHAVE_TEMA
+} from './preferencias';
 
 type LocalStorageMock = {
 	getItem: (key: string) => string | null;
@@ -97,5 +104,59 @@ describe('preferencias - D10', () => {
 		Reflect.deleteProperty(globalThis, 'window');
 		expect(lerModoDecimal()).toBe('ponto');
 		expect(() => gravarModoDecimal('virgula')).not.toThrow();
+	});
+});
+
+describe('preferencias - tema (spec 11, I19)', () => {
+	beforeEach(() => {
+		Object.defineProperty(globalThis, 'window', {
+			configurable: true,
+			value: { localStorage: createLocalStorageMock() }
+		});
+	});
+
+	afterEach(() => {
+		if (originalWindowDescriptor) {
+			Object.defineProperty(globalThis, 'window', originalWindowDescriptor);
+		} else {
+			Reflect.deleteProperty(globalThis, 'window');
+		}
+	});
+
+	it('sem nada gravado, o tema é o escuro', () => {
+		expect(lerTema()).toBe('escuro');
+	});
+
+	it('grava e lê claro e escuro, na chave neocad.tema', () => {
+		gravarTema('claro');
+		expect(window.localStorage.getItem(CHAVE_TEMA)).toBe('claro');
+		expect(lerTema()).toBe('claro');
+		gravarTema('escuro');
+		expect(lerTema()).toBe('escuro');
+	});
+
+	it('gravado que não é tema cai no escuro', () => {
+		window.localStorage.setItem(CHAVE_TEMA, 'roxo');
+		expect(lerTema()).toBe('escuro');
+	});
+
+	it('sem armazenamento legível ou gravável, escuro e sem erro', () => {
+		Object.defineProperty(window, 'localStorage', {
+			configurable: true,
+			value: {
+				...createLocalStorageMock(),
+				getItem: () => {
+					throw new Error('fail');
+				},
+				setItem: () => {
+					throw new Error('fail');
+				}
+			}
+		});
+		expect(lerTema()).toBe('escuro');
+		expect(() => gravarTema('claro')).not.toThrow();
+		Reflect.deleteProperty(globalThis, 'window');
+		expect(lerTema()).toBe('escuro');
+		expect(() => gravarTema('claro')).not.toThrow();
 	});
 });

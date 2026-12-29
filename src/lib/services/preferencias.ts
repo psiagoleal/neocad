@@ -2,7 +2,8 @@
 
 /**
  * \file src/lib/services/preferencias.ts
- * \brief Preferências lembradas entre sessões: por ora, o modo decimal (spec 10, D10).
+ * \brief Preferências lembradas entre sessões: o modo decimal (spec 10, D10) e o tema
+ *        (spec 11, I19).
  * \author Iago Leal
  * \date 2026-11-04
  */
@@ -24,6 +25,28 @@ export function lerModoDecimal(): ModoDecimal {
 export function gravarModoDecimal(modo: ModoDecimal): void {
 	try {
 		window.localStorage.setItem(CHAVE_MODO_DECIMAL, modo);
+	} catch {
+		// Sem onde gravar: segue sem lembrar.
+	}
+}
+
+export type Tema = 'escuro' | 'claro';
+
+export const CHAVE_TEMA = 'neocad.tema';
+
+/** O tema gravado (spec 11, I19); sem gravação legível, o escuro. */
+export function lerTema(): Tema {
+	try {
+		return window.localStorage.getItem(CHAVE_TEMA) === 'claro' ? 'claro' : 'escuro';
+	} catch {
+		return 'escuro';
+	}
+}
+
+/** Grava o tema; se não der, ele vale só nesta sessão. */
+export function gravarTema(tema: Tema): void {
+	try {
+		window.localStorage.setItem(CHAVE_TEMA, tema);
 	} catch {
 		// Sem onde gravar: segue sem lembrar.
 	}

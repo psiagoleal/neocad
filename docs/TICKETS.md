@@ -37,8 +37,6 @@ UI começa pelo que não depende de KV.
       N1 no app empacotado: 100 mil abrem em ~7 s no WebKitGTK.
 - [ ] [MT-KV-15b](tickets/kv-kernel-e-o-que-se-ve.md#mt-kv-15b-verificação-na-nvidia-windows) —
       verificação na NVIDIA, Windows — bloqueado por máquina Windows com NVIDIA.
-- [ ] [MT-UI-11](tickets/ui-interface.md#mt-ui-11-tema-escuro-por-padrão) —
-      tema escuro por padrão.
 - [ ] [MT-UI-12](tickets/ui-interface.md#mt-ui-12-barra-de-status-com-coordenadas) —
       barra de status com coordenadas.
 - [ ] [MT-UI-13](tickets/ui-interface.md#mt-ui-13-barra-de-ferramentas-desenhar-e-modificar) —
@@ -58,6 +56,8 @@ UI começa pelo que não depende de KV.
 
 ## Concluídos
 
+- [x] [MT-UI-11](tickets/ui-interface.md#mt-ui-11-tema-escuro-por-padrão) —
+      tema escuro cinza por padrão, com o claro em `Exibir`.
 - [x] [MT-UI-10](tickets/ui-interface.md#mt-ui-10-barra-de-menus-clássica) —
       barra de menus clássica do AutoCAD.
 - [x] [MT-UI-17](tickets/ui-interface.md#mt-ui-17-digitar-em-qualquer-lugar-vai-para-a-linha-de-comando) —

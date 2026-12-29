@@ -21,7 +21,13 @@
 	} from '$lib/services/cad-file';
 	import { listCadCommandCatalog } from '$lib/services/cad-commands';
 	import { CadDocument } from '$lib/services/cad-document';
-	import { gravarModoDecimal, lerModoDecimal } from '$lib/services/preferencias';
+	import {
+		gravarModoDecimal,
+		gravarTema,
+		lerModoDecimal,
+		lerTema,
+		type Tema
+	} from '$lib/services/preferencias';
 	import { SessaoDeDesenhos } from '$lib/services/desenhos';
 	import { definirModoDecimal } from '$lib/command-line/pontos';
 	import type { TelaDoKernel } from '$lib/render/tela-do-kernel';
@@ -57,7 +63,13 @@
 	let recentDocuments: CadRecentDocument[] = $state([]);
 	let progress: CadViewerProgressState | null = $state(null);
 	let notifications: CadViewerMessage[] = $state([]);
-	let backgroundTheme: 'light' | 'dark' = $state('dark');
+	/** Tema da interface e do desenho (spec 11, I17–I19); lido do gravado ao montar. */
+	let tema: Tema = $state('escuro');
+
+	$effect(() => {
+		document.documentElement.dataset.tema = tema;
+		viewerController?.definirFundo(tema === 'escuro');
+	});
 	let isOpening = $state(false);
 	let isViewerReady = $state(false);
 	let isDragActive = $state(false);
@@ -838,12 +850,9 @@
 		gravarModoDecimal(modo);
 	}
 
-	function toggleViewerBackground(): void {
-		backgroundTheme = viewerController?.toggleBackground() ?? backgroundTheme;
-		pushNotification(
-			'info',
-			`Tema do canvas alterado para ${backgroundTheme === 'dark' ? 'escuro' : 'claro'}.`
-		);
+	function toggleTheme(): void {
+		tema = tema === 'escuro' ? 'claro' : 'escuro';
+		gravarTema(tema);
 	}
 
 	function showCommandsHelp(): void {
@@ -860,6 +869,7 @@
 		const modoDecimal = lerModoDecimal();
 		definirModoDecimal(modoDecimal);
 		decimalVirgula = modoDecimal === 'virgula';
+		tema = lerTema();
 
 		// Só no build dos testes (spec 07); sem a variável, o import some do pacote.
 		if (import.meta.env.VITE_NEOCAD_SONDA === '1') {
@@ -972,7 +982,8 @@
 		onOpenRecent={openRecentDrawing}
 		onClearRecents={clearRecentDocumentsList}
 		onFitView={fitDrawingToView}
-		onToggleBackground={toggleViewerBackground}
+		temaClaro={tema === 'claro'}
+		onToggleTheme={toggleTheme}
 		{decimalVirgula}
 		onToggleDecimal={toggleDecimalMode}
 		onToggleMessages={toggleMessagesDock}
@@ -1014,7 +1025,7 @@
 		>
 			<ViewerScreen
 				{currentDocument}
-				{backgroundTheme}
+				backgroundTheme={tema === 'escuro' ? 'dark' : 'light'}
 				{progress}
 				{isDragActive}
 				{isTauriRuntime}

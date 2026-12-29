@@ -18,7 +18,7 @@
 	min-height: 0;
 	height: 100%;
 	overflow: hidden;
-	background: rgba(4, 11, 20, 0.34);
+	background: var(--color-bg);
 }
 
 .workspace-screen {

@@ -30,7 +30,9 @@
 		onOpenRecent: (recentDocument: CadRecentDocument) => void | Promise<void>;
 		onClearRecents: () => void | Promise<void>;
 		onFitView: () => void;
-		onToggleBackground: () => void;
+		/** O tema claro está à mostra (spec 11, I18). */
+		temaClaro: boolean;
+		onToggleTheme: () => void;
 		/** Modo de vírgula decimal ligado (spec 10, D10). */
 		decimalVirgula: boolean;
 		onToggleDecimal: () => void;
@@ -62,7 +64,8 @@
 		onOpenRecent,
 		onClearRecents,
 		onFitView,
-		onToggleBackground,
+		temaClaro,
+		onToggleTheme,
 		decimalVirgula,
 		onToggleDecimal,
 		onToggleMessages,
@@ -244,8 +247,14 @@
 						<button class="menu-item" type="button" onclick={() => runAction(onFitView)}>
 							Ajustar vista ao desenho
 						</button>
-						<button class="menu-item" type="button" onclick={() => runAction(onToggleBackground)}>
-							Alternar fundo do canvas
+						<button
+							class="menu-item"
+							type="button"
+							role="menuitemcheckbox"
+							aria-checked={temaClaro}
+							onclick={() => runAction(onToggleTheme)}
+						>
+							Tema claro
 						</button>
 						<button
 							class="menu-item"

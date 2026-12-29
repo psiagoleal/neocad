@@ -346,11 +346,11 @@
 		z-index: 4;
 		max-width: 60rem;
 		margin: 0 auto;
-		border: 1px solid rgba(135, 160, 200, 0.35);
+		border: 1px solid var(--color-border-strong);
 		border-radius: 3px;
-		background: rgba(11, 22, 40, 0.78);
+		background: var(--color-linha-fundo);
 		backdrop-filter: blur(2px);
-		color: #cfddf8;
+		color: var(--color-linha-texto);
 		font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
 		font-size: 0.85rem;
 	}
@@ -361,7 +361,7 @@
 		padding: 0.25rem 0.6rem;
 		max-height: 6.2em;
 		overflow-y: auto;
-		border-bottom: 1px solid rgba(135, 160, 200, 0.25);
+		border-bottom: 1px solid var(--color-border);
 	}
 
 	.historico-aberto {
@@ -377,11 +377,11 @@
 	}
 
 	.mensagem-eco {
-		color: #9fb2d3;
+		color: var(--color-linha-eco);
 	}
 
 	.mensagem-erro {
-		color: #ffb4a8;
+		color: var(--color-linha-erro);
 	}
 
 	.entrada {
@@ -401,7 +401,7 @@
 
 	.prompt {
 		white-space: nowrap;
-		color: #fff;
+		color: var(--color-linha-forte);
 	}
 
 	input {
@@ -420,15 +420,15 @@
 		align-self: stretch;
 		padding: 0 0.55rem;
 		border: none;
-		border-left: 1px solid rgba(135, 160, 200, 0.25);
+		border-left: 1px solid var(--color-border);
 		background: none;
-		color: #9fb2d3;
+		color: var(--color-linha-eco);
 		cursor: pointer;
 	}
 
 	.botao-historico:hover,
 	.botao-historico[aria-expanded='true'] {
-		color: #fff;
+		color: var(--color-linha-forte);
 	}
 
 	.sugestoes {
@@ -440,7 +440,7 @@
 		margin: 0;
 		padding: 0.2rem 0;
 		min-width: 18rem;
-		background: #10203a;
+		background: var(--color-menu-bg);
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-sm, 4px);
 	}
@@ -463,11 +463,11 @@
 	}
 
 	.sugestoes button:hover {
-		background: #1d3b66;
+		background: var(--color-hover);
 	}
 
 	.apelidos {
 		margin-left: auto;
-		color: #9fb2d3;
+		color: var(--color-text-soft);
 	}
 </style>

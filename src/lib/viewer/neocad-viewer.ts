@@ -27,7 +27,8 @@ const DXF_PARSER_WORKER_URL = '/workers/dxf-parser-worker.js';
 const LIBREDWG_PARSER_WORKER_URL = '/workers/libredwg-parser-worker.js';
 const MTEXT_RENDERER_WORKER_URL = '/workers/mtext-renderer-worker.js';
 const LIGHT_BACKGROUND = 0xf6f8fb;
-const DARK_BACKGROUND = 0x081121;
+/** O fundo do espaço-modelo no tema escuro do AutoCAD (spec 11, I17). */
+const DARK_BACKGROUND = 0x212830;
 
 type CadSimpleViewerModule = typeof import('@mlightcad/cad-simple-viewer');
 
@@ -382,10 +383,9 @@ export class NeoCadViewer {
 
 		this.host = container;
 		desligarComandosDoUpstream(this.docManager, cadModule.AcApSettingManager.instance);
-		// O tema começa escuro (a página e a tela do kernel também); como a tela do
-		// kernel é transparente, é o fundo do upstream que aparece.
-		aplicarFundoDoUpstream(this.docManager.curView, true);
-		this.escuro = true;
+		// O fundo é o do tema da página (spec 11, I17–I19); como a tela do kernel é
+		// transparente, é o fundo do upstream que aparece.
+		aplicarFundoDoUpstream(this.docManager.curView, this.escuro);
 		this.docManager.curView.events.viewChanged.addEventListener(this.aoMudarVistaDoUpstream);
 		this.docManager.curView.events.viewResize.addEventListener(this.aoMudarVistaDoUpstream);
 		this.docManager.events.documentActivated.addEventListener(this.documentActivatedHandler);
@@ -492,14 +492,10 @@ export class NeoCadViewer {
 		this.docManager?.curView.zoomToFitDrawing();
 	}
 
-	toggleBackground(): 'light' | 'dark' {
-		if (this.docManager == null) {
-			return 'dark';
-		}
-
-		this.escuro = !this.escuro;
-		aplicarFundoDoUpstream(this.docManager.curView, this.escuro);
-		return this.escuro ? 'dark' : 'light';
+	/** Põe o fundo do tema; antes da montagem, vale a partir dela (spec 11, I18). */
+	definirFundo(escuro: boolean): void {
+		this.escuro = escuro;
+		if (this.docManager != null) aplicarFundoDoUpstream(this.docManager.curView, escuro);
 	}
 
 	/**

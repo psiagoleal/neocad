@@ -171,7 +171,7 @@
 	}
 
 	.space-tabs button[aria-selected='true'] {
-		border-top-color: #6ea8ff;
+		border-top-color: var(--color-accent);
 		background: var(--color-surface-strong);
 		color: var(--color-text);
 	}

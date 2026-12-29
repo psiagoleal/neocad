@@ -212,6 +212,21 @@ o tema, a barra de status, a barra de ferramentas e, por último, a faixa de op�
 - **Critério de aceite:** critérios EARS na spec 11; contraste conferido (WCAG AA no texto).
 - **Fora de escopo:** temas personalizados.
 - **Depende de:** MT-UI-09.
+- **Resultado (2026-12-29):** critérios I17–I20 na spec 11. A interface passou do
+  azul-escuro para cinzas neutros, como o tema escuro do AutoCAD, e o fundo do desenho
+  para `rgb(33, 40, 48)`, o do espaço-modelo dele. `Exibir > Alternar fundo do canvas`
+  virou `Exibir > Tema claro` (com ✓), que troca interface e desenho juntos e fica
+  gravado em `neocad.tema`, como o modo decimal; gravado estranho ou ilegível cai no
+  escuro. As cores ficaram em variáveis de `tokens.css`, uma tabela por tema, no
+  atributo `data-tema` do `html` (já `escuro` no `app.html`, sem piscar no padrão); as
+  cores fixas de `workspace.css`, `components.css`, `layout.css`, `base.css`,
+  `CommandLine.svelte` e `ViewerScreen.svelte` passaram às variáveis. O botão primário
+  deixou o degradê pela cor sólida, para o contraste ser medível. O contraste é medido
+  no e2e (`e2e/contraste.ts`): menus, itens, abas, linha de comando sobre o desenho e a
+  tela `Início`, nos dois temas, todos ≥ 4,5:1 (o menor, a aba `Início` inativa, 5,4 no
+  escuro). Uma mutação de prova (eco da linha em `#a0a8b2` no claro) deixou o teste
+  vermelho com 2,23. Testes ajustados à mudança declarada: o I7 procura `Tema claro` no
+  lugar de `Alternar fundo do canvas`; o teste do fundo do upstream espera `0x212830`.
 
 ### MT-UI-12: Barra de status com coordenadas
 
