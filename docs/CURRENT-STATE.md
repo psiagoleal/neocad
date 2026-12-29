@@ -13,7 +13,7 @@
 - **Data:** 2026-12-29
 - **Branch:** `feat/kernel-cad-k3` · PR em rascunho
   [#2](https://github.com/psiagoleal/neocad/pull/2)
-- **Commit:** `PENDENTE` (MT-UI-16); antes, `46593cb` (MT-UI-15)
+- **Commit:** `16b8977` (MT-UI-16); antes, `46593cb` (MT-UI-15)
 - **Estado da árvore:** limpa após o commit · **DoD:** ver a mensagem do commit
   (`pnpm build` com o orçamento, `pnpm lint`, `pnpm check`, `pnpm test`, `make e2e`)
 
