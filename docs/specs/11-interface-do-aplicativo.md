@@ -5,7 +5,8 @@
 - **Estado:** Parcial, com critérios para: abertura no desenho novo e aba `Início`
   (I1–I4, 2026-11-04); casca compacta (I5–I8, 2026-11-28); linha de comando flutuante e
   abas de espaço embaixo (I9–I12); barra de menus clássica (I13–I16, 2026-12-29); tema
-  (I17–I20, 2026-12-29); barra de status (I21–I23, 2026-12-29). Os demais itens ganham critérios quando o ticket abrir.
+  (I17–I20, 2026-12-29); barra de status (I21–I23, 2026-12-29); barra de
+  ferramentas (I24–I26, 2026-12-29). Os demais itens ganham critérios quando o ticket abrir.
 - **Fase:** UI/UX · **ADRs:** 0007, 0008 · **Relacionadas:** 07, 08, 10
 
 ## Problema e resultado esperado
@@ -150,3 +151,17 @@ snap vale na sessão; lembrar entre sessões fica para quando houver a caixa de 
 | I21 | ENQUANTO a aba do desenho está à mostra, a barra de status DEVE ficar na faixa abaixo do desenho, à direita das abas de espaço, sem que a faixa passe de 24 px nem que a altura da área de desenho mude.                                                                                                         | `pnpm test:e2e home`                               |
 | I22 | QUANDO o cursor se move sobre o desenho, a barra DEVE mostrar as coordenadas do ponto sob ele no espaço mostrado, com 4 casas decimais: `x, y` no modo de ponto e `x; y`, com vírgula decimal, no modo de vírgula (spec 10, D9); QUANDO o cursor sai do desenho, o último valor DEVE ficar.                      | `pnpm test pontos`; `pnpm test:e2e home`           |
 | I23 | A barra DEVE ter o botão `Snap ao objeto`, ligado ao abrir (`aria-pressed="true"`); clicar nele ou teclar F3, também com o foco na linha de comando, DEVE alternar. ENQUANTO desligado, o cursor NÃO DEVE prender a pontos notáveis (sem marcador) e o clique que pede ponto DEVE entregar o ponto sob o cursor. | `pnpm test:e2e command-line`; `pnpm test:e2e home` |
+
+## Critérios de aceite (EARS) — barra de ferramentas
+
+Como as barras Desenhar e Modificar do AutoCAD clássico, mas fixas: uma linha entre a
+barra de menus e as abas de arquivo, com um grupo por menu. Os botões saem da mesma
+tabela dos menus (`menus.ts`), então um comando novo ganha menu e botão juntos. Os
+ícones são desenhados para o projeto, em SVG de linhas, sob a licença dele (GPL-3.0),
+na tabela `src/lib/components/workspace/icones.ts`; nada vem da arte do AutoCAD.
+
+| id  | critério                                                                                                                                                                                                                        | prova                                    |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
+| I24 | A barra de ferramentas DEVE ficar entre a barra de menus e as abas de arquivo, com no máximo 28 px de altura, e ter os grupos `Desenhar` e `Modificar`, com um botão por item do menu de mesmo nome, na mesma ordem (I14).      | `pnpm test:e2e home`                     |
+| I25 | Cada botão DEVE ter um ícone próprio, diferente dos outros, com o rótulo do menu como nome acessível e a dica com o rótulo e o nome do comando em inglês, como `Linha (LINE)`; todo comando da tabela dos menus DEVE ter ícone. | `pnpm test icones`; `pnpm test:e2e home` |
+| I26 | QUANDO o usuário clica num botão, o comando DEVE começar como pelo menu (I15): eco `Comando: _<NOME>`, o comando em curso cancelado antes, e a aba do desenho à mostra se a `Início` estava.                                    | `pnpm test:e2e command-line`             |

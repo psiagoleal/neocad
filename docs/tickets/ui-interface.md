@@ -257,6 +257,13 @@ o tema, a barra de status, a barra de ferramentas e, por último, a faixa de op�
 - **Critério de aceite:** critérios EARS na spec 11; ícones com licença do projeto.
 - **Fora de escopo:** barras flutuantes e personalizáveis.
 - **Depende de:** MT-UI-10.
+- **Resultado (2026-12-29):** critérios I24–I26 na spec 11. `ToolBar.svelte` fica numa
+  linha de 28 px entre a barra de menus e as abas de arquivo, com os grupos `Desenhar` e
+  `Modificar` saídos de `menus.ts`, a mesma tabela dos menus: um comando novo ganha menu
+  e botão juntos. Os 12 ícones são SVG de traço desenhados para o projeto (GPL-3.0), em
+  `icones.ts`, e herdam a cor do tema; a dica é `Rótulo (COMANDO)`. O clique usa o mesmo
+  caminho do menu (`runMenuCommand`). A área de desenho perdeu 28 px de altura; os
+  critérios de altura (I5, I9) continuam passando.
 
 ### MT-UI-14: Faixa de opções e alternância com os menus
 

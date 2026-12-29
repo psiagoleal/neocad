@@ -633,3 +633,33 @@ test.describe('os menus chamam o comando como se fosse digitado (spec 11, I15)',
 		);
 	});
 });
+
+test('os botões da barra de ferramentas começam o comando como o menu (spec 11, I26)', async ({
+	page
+}) => {
+	test.setTimeout(60_000);
+	await page.goto('/');
+	await expect(page.locator('canvas[data-tela="kernel"]')).toBeVisible();
+	const linha = page.getByRole('textbox', { name: 'Linha de comando' });
+	const historico = page.getByRole('log', { name: 'Histórico de comandos' });
+	const botao = (grupo: string, nome: string) =>
+		page.getByRole('toolbar', { name: grupo }).getByRole('button', { name: nome, exact: true });
+
+	await botao('Desenhar', 'Linha').click();
+	await expect(linha).toHaveAttribute('data-prompt', PRIMEIRO);
+	await expect(historico).toContainText('Comando: _LINE');
+
+	await botao('Modificar', 'Copiar').click();
+	await expect(historico).toContainText('*Cancelado*');
+	await expect(historico).toContainText('Comando: _COPY');
+
+	await page
+		.getByRole('tablist', { name: 'Desenhos abertos' })
+		.getByRole('tab', { name: 'Início' })
+		.click();
+	await botao('Desenhar', 'Linha').click();
+	await expect(
+		page.getByRole('tablist', { name: 'Desenhos abertos' }).getByRole('tab', { name: 'Desenho1' })
+	).toHaveAttribute('aria-selected', 'true');
+	await expect(linha).toHaveAttribute('data-prompt', PRIMEIRO);
+});

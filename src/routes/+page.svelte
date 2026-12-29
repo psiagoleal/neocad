@@ -2,6 +2,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import AboutScreen from '$lib/components/workspace/AboutScreen.svelte';
+	import ToolBar from '$lib/components/workspace/ToolBar.svelte';
 	import AppTopMenu from '$lib/components/workspace/AppTopMenu.svelte';
 	import FileTabs from '$lib/components/workspace/FileTabs.svelte';
 	import HelpCommandsDialog from '$lib/components/workspace/HelpCommandsDialog.svelte';
@@ -990,6 +991,8 @@
 		onShowCommands={showCommandsHelp}
 		onRunCommand={runMenuCommand}
 	/>
+
+	<ToolBar onRunCommand={runMenuCommand} />
 
 	<FileTabs
 		drawingTitle={currentDocument?.docTitle ?? null}

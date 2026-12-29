@@ -589,3 +589,50 @@ test.describe('barra de status (I21–I23)', () => {
 		await expect(snap).toHaveAttribute('aria-pressed', 'true');
 	});
 });
+
+test.describe('barra de ferramentas (I24, I25)', () => {
+	test('entre os menus e as abas, com Desenhar e Modificar na ordem dos menus (I24)', async ({
+		page
+	}) => {
+		await page.goto('/');
+		await expect(page.locator('canvas[data-tela="kernel"]')).toBeVisible();
+		const barra = page.locator('.barra-de-ferramentas');
+		await expect(barra).toBeVisible();
+		const [menus, ferramentas, arquivos] = await Promise.all([
+			page.locator('.top-menu').boundingBox(),
+			barra.boundingBox(),
+			abas(page).boundingBox()
+		]);
+		expect(ferramentas!.height).toBeLessThanOrEqual(28);
+		expect(ferramentas!.y).toBeGreaterThanOrEqual(menus!.y + menus!.height - 0.5);
+		expect(ferramentas!.y + ferramentas!.height).toBeLessThanOrEqual(arquivos!.y + 0.5);
+
+		for (const nome of ['Desenhar', 'Modificar']) {
+			await page.getByRole('button', { name: nome, exact: true }).click();
+			const itens = await page
+				.getByRole('menu', { name: nome })
+				.getByRole('menuitem')
+				.allTextContents();
+			await page.keyboard.press('Escape');
+			const botoes = page.getByRole('toolbar', { name: nome }).getByRole('button');
+			await expect(botoes).toHaveCount(itens.length);
+			for (const [i, item] of itens.entries()) {
+				await expect(botoes.nth(i)).toHaveAccessibleName(item.trim());
+			}
+		}
+	});
+
+	test('cada botão tem ícone e a dica com o nome do comando (I25)', async ({ page }) => {
+		await page.goto('/');
+		await expect(page.locator('canvas[data-tela="kernel"]')).toBeVisible();
+		const linha = page.getByRole('toolbar', { name: 'Desenhar' }).getByRole('button', {
+			name: 'Linha'
+		});
+		await expect(linha).toHaveAttribute('title', 'Linha (LINE)');
+		await expect(linha.locator('svg path')).not.toHaveCount(0);
+		const concordancia = page
+			.getByRole('toolbar', { name: 'Modificar' })
+			.getByRole('button', { name: 'Concordância' });
+		await expect(concordancia).toHaveAttribute('title', 'Concordância (FILLET)');
+	});
+});

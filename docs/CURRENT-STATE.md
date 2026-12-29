@@ -13,8 +13,8 @@
 - **Data:** 2026-12-29
 - **Branch:** `feat/kernel-cad-k3` · PR em rascunho
   [#2](https://github.com/psiagoleal/neocad/pull/2)
-- **Commit:** o do MT-UI-12, feito pelo mantenedor (o hash entra na rodada seguinte);
-  antes, `afded5c` (MT-UI-11), `3e13c0c` (MT-UI-10), `779c91a` (MT-UI-17) e `16b8977` (MT-UI-16)
+- **Commit:** o do MT-UI-13, feito pelo mantenedor (o hash entra na rodada seguinte);
+  antes, `5b391dc` (MT-UI-12), `afded5c` (MT-UI-11), `3e13c0c` (MT-UI-10), `779c91a` (MT-UI-17) e `16b8977` (MT-UI-16)
 - **Estado da árvore:** limpa após o commit · **DoD:** ver a mensagem do commit
   (`pnpm build` com o orçamento, `pnpm lint`, `pnpm check`, `pnpm test`, `make e2e`)
 
@@ -40,6 +40,9 @@
 - **MT-UI-12:** barra de status à direita das abas de espaço, com as coordenadas do
   cursor (4 casas, no decimal do modo) e o botão `Snap ao objeto`, alternado também
   pelo F3. Critérios I21–I23 na spec 11.
+- **MT-UI-13:** barra de ferramentas `Desenhar` e `Modificar` entre os menus e as abas,
+  com ícones SVG próprios (`icones.ts`) e os botões saídos da tabela dos menus.
+  Critérios I24–I26 na spec 11.
 - Corrigido: o selo de mensagens não lidas fazia a barra de menus crescer ao chegar a
   primeira mensagem, mudando a altura do desenho; a barra tem altura fixa.
 - Testes de clique: `e2e/vista.ts` (comum a `command-line` e `kernel-view`) afasta a
@@ -65,8 +68,8 @@
 
 ## Próximo passo sugerido
 
-1. Registrar aqui o hash do commit do MT-UI-12.
-2. MT-UI-13 (barra de ferramentas Desenhar e Modificar), depois MT-UI-14.
+1. Registrar aqui o hash do commit do MT-UI-13.
+2. MT-UI-14 (faixa de opções e alternância com os menus).
 3. MT-KV-17 (abertura em ~7 s no WebKitGTK), medindo por etapa.
 
 ## Impedimentos abertos
