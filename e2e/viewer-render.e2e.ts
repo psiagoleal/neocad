@@ -25,7 +25,7 @@ test('o canvas do viewer tem altura real após abrir um DXF', async ({ page }) =
 
 	const fileChooserPromise = page.waitForEvent('filechooser');
 	await page.getByRole('button', { name: 'Arquivo' }).click();
-	await page.getByRole('button', { name: 'Abrir desenho CAD' }).click();
+	await page.getByRole('button', { name: 'Abrir...' }).click();
 	const fileChooser = await fileChooserPromise;
 	await fileChooser.setFiles(fixture);
 

@@ -24,7 +24,7 @@ async function abrirDesenho(page: Page, fixture: string): Promise<void> {
 
 	const fileChooser = page.waitForEvent('filechooser');
 	await page.getByRole('button', { name: 'Arquivo' }).click();
-	await page.getByRole('button', { name: 'Abrir desenho CAD' }).click();
+	await page.getByRole('button', { name: 'Abrir...' }).click();
 	await (await fileChooser).setFiles(path.join(FIXTURES, fixture));
 
 	await expect(page.getByText('Desenho carregado com sucesso')).toBeVisible({

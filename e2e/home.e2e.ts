@@ -95,7 +95,7 @@ test('o Desenho1 se salva em DXF e reabre com as mesmas entidades (I3)', async (
 	expect(conteudo.toString('utf8')).toContain('LINE');
 
 	const chooser = page.waitForEvent('filechooser');
-	await menuArquivo(page, 'Abrir desenho CAD');
+	await menuArquivo(page, 'Abrir...');
 	await (
 		await chooser
 	).setFiles({
@@ -160,7 +160,7 @@ test('Abrir também pede confirmação se houve edição; recusar não abre nada
 	page.on('filechooser', () => {
 		escolheu = true;
 	});
-	await menuArquivo(page, 'Abrir desenho CAD');
+	await menuArquivo(page, 'Abrir...');
 	await expect.poll(() => perguntas.length).toBe(1);
 	expect(perguntas[0]).toContain('Desenho1');
 	expect(escolheu).toBe(false);
@@ -199,7 +199,7 @@ test.describe('casca compacta (I5–I8)', () => {
 			expect(aba!.height).toBeLessThanOrEqual(28);
 
 			await page.getByRole('button', { name: 'Arquivo', exact: true }).click();
-			for (const item of ['Novo', 'Abrir desenho CAD', 'Salvar']) {
+			for (const item of ['Novo', 'Abrir...', 'Salvar']) {
 				const b = await page.getByRole('button', { name: item, exact: true }).boundingBox();
 				expect(b!.height, item).toBeLessThanOrEqual(26);
 			}
@@ -211,7 +211,7 @@ test.describe('casca compacta (I5–I8)', () => {
 		await page.goto('/');
 		await expect(page.locator('canvas[data-tela="kernel"]')).toBeVisible();
 		const chooser = page.waitForEvent('filechooser');
-		await menuArquivo(page, 'Abrir desenho CAD');
+		await menuArquivo(page, 'Abrir...');
 		await (await chooser).setFiles(path.join(process.cwd(), 'e2e/fixtures/two-layouts.dxf'));
 		const modelo = page
 			.getByRole('tablist', { name: 'Espaços do desenho' })
@@ -233,7 +233,7 @@ test.describe('casca compacta (I5–I8)', () => {
 		await expect(page.getByRole('button', { name: 'Ajustar vista ao desenho' })).toBeVisible();
 		await expect(page.getByRole('button', { name: 'Alternar fundo do canvas' })).toBeVisible();
 		await page.getByRole('button', { name: 'Arquivo' }).click();
-		await expect(page.getByRole('button', { name: 'Abrir desenho CAD' })).toBeVisible();
+		await expect(page.getByRole('button', { name: 'Abrir...' })).toBeVisible();
 		await page.keyboard.press('Escape');
 
 		await expect(page.getByRole('button', { name: /^Mensagens/ })).toHaveCount(1);
@@ -252,7 +252,7 @@ test.describe('casca compacta (I5–I8)', () => {
 		});
 
 		const chooser = page.waitForEvent('filechooser');
-		await menuArquivo(page, 'Abrir desenho CAD');
+		await menuArquivo(page, 'Abrir...');
 		await (await chooser).setFiles(path.join(process.cwd(), 'e2e/fixtures/minimal.dxf'));
 		await expect(abas(page).getByRole('tab', { name: 'minimal.dxf' })).toBeVisible({
 			timeout: 30_000
@@ -308,7 +308,7 @@ test.describe('linha flutuante e abas de espaço embaixo (I9, I12)', () => {
 		expect(modelo.y).toBeGreaterThanOrEqual(antes.y + antes.height);
 
 		const chooser = page.waitForEvent('filechooser');
-		await menuArquivo(page, 'Abrir desenho CAD');
+		await menuArquivo(page, 'Abrir...');
 		await (await chooser).setFiles(path.join(process.cwd(), 'e2e/fixtures/two-layouts.dxf'));
 		await expect(espacos.getByRole('tab')).toHaveText(['Model', 'Prancha A1', 'Prancha A2'], {
 			timeout: 30_000
@@ -331,11 +331,70 @@ test('abrir antes de o upstream terminar de montar espera por ele e abre', async
 	await expect(tela).toBeVisible();
 
 	const chooser = page.waitForEvent('filechooser');
-	await menuArquivo(page, 'Abrir desenho CAD');
+	await menuArquivo(page, 'Abrir...');
 	await (await chooser).setFiles(path.join(process.cwd(), 'e2e/fixtures/minimal.dxf'));
 
 	await expect(page.getByText('Desenho carregado com sucesso')).toBeVisible({ timeout: 30_000 });
 	await expect(abas(page).getByRole('tab', { name: 'minimal.dxf' })).toBeVisible();
 	await expect(page.getByText('ainda não foi inicializado')).toHaveCount(0);
 	await expect(page.getByRole('status', { name: 'Carregamento' })).toHaveCount(0);
+});
+
+test.describe('barra de menus clássica (I13, I14, I16)', () => {
+	const MENUS = ['Arquivo', 'Editar', 'Exibir', 'Desenhar', 'Modificar', 'Janela', 'Ajuda'];
+
+	test('os menus na ordem do AutoCAD, só os que têm item (I13)', async ({ page }) => {
+		await page.goto('/');
+		await expect(page.locator('canvas[data-tela="kernel"]')).toBeVisible();
+		const barra = page.getByRole('navigation', { name: 'Menu principal do workspace' });
+		await expect(barra.locator('.menu-trigger')).toHaveText(MENUS);
+	});
+
+	test('Desenhar e Modificar trazem os comandos do registro (I14)', async ({ page }) => {
+		await page.goto('/');
+		await expect(page.locator('canvas[data-tela="kernel"]')).toBeVisible();
+		await page.getByRole('button', { name: 'Desenhar', exact: true }).click();
+		await expect(page.getByRole('menu', { name: 'Desenhar' }).getByRole('menuitem')).toHaveText([
+			'Linha'
+		]);
+		await page.getByRole('button', { name: 'Modificar', exact: true }).click();
+		await expect(page.getByRole('menu', { name: 'Modificar' }).getByRole('menuitem')).toHaveText([
+			'Apagar',
+			'Copiar',
+			'Espelhar',
+			'Deslocamento',
+			'Mover',
+			'Rotacionar',
+			'Escala',
+			'Aparar',
+			'Estender',
+			'Chanfro',
+			'Concordância'
+		]);
+	});
+
+	test('Arquivo > Abrir... e a lista de Janela (I16)', async ({ page }) => {
+		await page.goto('/');
+		await expect(page.locator('canvas[data-tela="kernel"]')).toBeVisible();
+		await page.getByRole('button', { name: 'Arquivo', exact: true }).click();
+		await expect(page.getByRole('button', { name: 'Abrir...', exact: true })).toBeVisible();
+
+		await page.getByRole('button', { name: 'Janela', exact: true }).click();
+		const janelas = page.getByRole('menu', { name: 'Janela' }).getByRole('menuitemradio');
+		await expect(janelas).toHaveText(['Início', 'Desenho1']);
+		await expect(janelas.nth(1)).toHaveAttribute('aria-checked', 'true');
+		await janelas.nth(0).click();
+		await expect(abas(page).getByRole('tab', { name: 'Início' })).toHaveAttribute(
+			'aria-selected',
+			'true'
+		);
+
+		await page.getByRole('button', { name: 'Janela', exact: true }).click();
+		await expect(janelas.nth(0)).toHaveAttribute('aria-checked', 'true');
+		await janelas.nth(1).click();
+		await expect(abas(page).getByRole('tab', { name: 'Desenho1' })).toHaveAttribute(
+			'aria-selected',
+			'true'
+		);
+	});
 });

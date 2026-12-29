@@ -31,7 +31,7 @@ test('abre o arquivo DWG de referência do NeoCAD', async ({ page }) => {
 
 	const fileChooserPromise = page.waitForEvent('filechooser');
 	await page.getByRole('button', { name: 'Arquivo' }).click();
-	await page.getByRole('button', { name: 'Abrir desenho CAD' }).click();
+	await page.getByRole('button', { name: 'Abrir...' }).click();
 
 	const fileChooser = await fileChooserPromise;
 	await fileChooser.setFiles(referenceDwgPath);

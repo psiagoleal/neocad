@@ -2,14 +2,16 @@
 <script lang="ts">
 	import type { CadHistoryState, CadRecentDocument } from '$lib/types/cad';
 	import type { WorkspaceView } from '$lib/components/workspace/types';
+	import { MENUS_DE_COMANDOS } from '$lib/command-line/menus';
 
-	type MenuKey = 'file' | 'edit' | 'view' | 'window' | 'help' | null;
+	/** Os menus de comandos usam o próprio nome (`Desenhar`, `Modificar`) como chave. */
+	type MenuKey = 'file' | 'edit' | 'view' | 'window' | 'help' | string | null;
 
 	type AppTopMenuProps = {
 		appName: string;
 		activeWorkspace: WorkspaceView;
+		/** O nome do desenho aberto, como na aba (spec 11, I16). */
 		currentDocumentTitle?: string | null;
-		hasVisitedViewerWorkspace: boolean;
 		unreadMessages: number;
 		isOpening: boolean;
 		recentDocuments: CadRecentDocument[];
@@ -34,13 +36,14 @@
 		onToggleDecimal: () => void;
 		onToggleMessages: () => void;
 		onShowCommands: () => void;
+		/** Começa o comando como se fosse digitado com `_` e o nome em inglês (I15). */
+		onRunCommand: (comando: string) => void;
 	};
 
 	let {
 		appName,
 		activeWorkspace,
 		currentDocumentTitle = null,
-		hasVisitedViewerWorkspace,
 		unreadMessages,
 		isOpening,
 		recentDocuments,
@@ -63,13 +66,14 @@
 		decimalVirgula,
 		onToggleDecimal,
 		onToggleMessages,
-		onShowCommands
+		onShowCommands,
+		onRunCommand
 	}: AppTopMenuProps = $props();
 
 	let openMenu: MenuKey = $state(null);
 	let menuRoot: HTMLElement | null = $state(null);
 
-	function toggleMenu(menu: Exclude<MenuKey, null>): void {
+	function toggleMenu(menu: string): void {
 		openMenu = openMenu === menu ? null : menu;
 	}
 
@@ -135,7 +139,7 @@
 							Novo
 						</button>
 						<button class="menu-item" type="button" onclick={() => runAction(onOpenDrawing)}>
-							{isOpening ? 'Abrindo desenho...' : 'Abrir desenho CAD'}
+							{isOpening ? 'Abrindo desenho...' : 'Abrir...'}
 						</button>
 
 						<div class="menu-divider"></div>
@@ -259,6 +263,35 @@
 				{/if}
 			</div>
 
+			<!-- Desenhar e Modificar saem do registro de comandos (spec 11, I14, I15). -->
+			{#each MENUS_DE_COMANDOS as grupo (grupo.menu)}
+				<div class="menu-group">
+					<button
+						class:active={openMenu === grupo.menu}
+						class="menu-trigger"
+						type="button"
+						onclick={() => toggleMenu(grupo.menu)}
+					>
+						{grupo.menu}
+					</button>
+
+					{#if openMenu === grupo.menu}
+						<div class="menu-dropdown" role="menu" aria-label={grupo.menu}>
+							{#each grupo.itens as item (item.comando)}
+								<button
+									class="menu-item"
+									type="button"
+									role="menuitem"
+									onclick={() => runAction(() => onRunCommand(item.comando))}
+								>
+									{item.rotulo}
+								</button>
+							{/each}
+						</div>
+					{/if}
+				</div>
+			{/each}
+
 			<div class="menu-group">
 				<button
 					class:active={openMenu === 'window'}
@@ -270,32 +303,28 @@
 				</button>
 
 				{#if openMenu === 'window'}
-					<div class="menu-dropdown">
+					<!-- As janelas abertas, como no AutoCAD: a aba Início e o desenho (I16). -->
+					<div class="menu-dropdown" role="menu" aria-label="Janela">
 						<button
-							class:active={activeWorkspace === 'home'}
 							class="menu-item"
 							type="button"
+							role="menuitemradio"
+							aria-checked={activeWorkspace === 'home'}
 							onclick={() => runAction(onGoHome)}
 						>
-							Integração do viewer
+							Início
 						</button>
-						<button
-							class:active={activeWorkspace === 'viewer'}
-							class="menu-item"
-							type="button"
-							onclick={() => runAction(onGoViewer)}
-							disabled={!hasVisitedViewerWorkspace && currentDocumentTitle == null}
-						>
-							Canvas CAD
-						</button>
-						<button
-							class:active={activeWorkspace === 'about'}
-							class="menu-item"
-							type="button"
-							onclick={() => runAction(onGoAbout)}
-						>
-							Sobre
-						</button>
+						{#if currentDocumentTitle != null}
+							<button
+								class="menu-item"
+								type="button"
+								role="menuitemradio"
+								aria-checked={activeWorkspace === 'viewer'}
+								onclick={() => runAction(onGoViewer)}
+							>
+								{currentDocumentTitle}
+							</button>
+						{/if}
 					</div>
 				{/if}
 			</div>

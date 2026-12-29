@@ -191,6 +191,18 @@ o tema, a barra de status, a barra de ferramentas e, por último, a faixa de op�
 - **Critério de aceite:** critérios EARS na spec 11 antes de implementar.
 - **Fora de escopo:** faixa de opções; atalhos de teclado novos.
 - **Depende de:** MT-UI-09.
+- **Resultado (2026-12-29):** critérios I13–I16 na spec 11. A barra mostra, na ordem
+  do AutoCAD, só os menus com item: `Arquivo`, `Editar`, `Exibir`, `Desenhar`,
+  `Modificar`, `Janela`, `Ajuda` (`Inserir`, `Formatar`, `Ferramentas` e `Cotar` entram
+  com o primeiro item). `Desenhar` e `Modificar` saem do registro de comandos pela
+  tabela `src/lib/command-line/menus.ts`; um teste de unidade obriga todo comando
+  registrado a ter item, e só eles. O item começa o comando como `_<NOME>` na linha, com
+  o eco, cancelando o que estiver em curso, e leva da aba `Início` à do desenho.
+  `Arquivo > Abrir desenho CAD` virou `Abrir...`; `Janela` lista `Início` e o desenho,
+  com o mostrado marcado, no lugar dos antigos "Integração do viewer", "Canvas CAD" e
+  "Sobre" (este segue em `Ajuda`). Rótulos: "Rotacionar", "Chanfro" e "Deslocamento"
+  confirmados na ajuda oficial em português; os demais são o nome oficial do comando;
+  "Concordância" fica a confirmar.
 
 ### MT-UI-11: Tema escuro por padrão
 

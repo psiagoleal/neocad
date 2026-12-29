@@ -357,6 +357,16 @@
 		activeWorkspace = 'about';
 	}
 
+	/** Quem começa um comando na linha de comando; chega quando ela monta. */
+	let runCommand: ((command: string) => void) | null = null;
+
+	/** Item de `Desenhar` ou `Modificar`: leva à aba do desenho e começa o comando (I15). */
+	function runMenuCommand(command: string): void {
+		if (currentDocument == null) return;
+		showViewerWorkspace(true);
+		runCommand?.(command);
+	}
+
 	function showViewerWorkspace(force = false): void {
 		if (force || hasVisitedViewerWorkspace || currentDocument != null) {
 			activeWorkspace = 'viewer';
@@ -942,9 +952,8 @@
 <section class="app-shell">
 	<AppTopMenu
 		appName={appMetadata.name}
-		currentDocumentTitle={currentDocument?.fileName ?? null}
+		currentDocumentTitle={currentDocument?.docTitle ?? null}
 		{activeWorkspace}
-		{hasVisitedViewerWorkspace}
 		{unreadMessages}
 		{isOpening}
 		{recentDocuments}
@@ -952,7 +961,7 @@
 		onUndo={undoAction}
 		onRedo={redoAction}
 		onGoHome={showHomeWorkspace}
-		onGoViewer={() => showViewerWorkspace()}
+		onGoViewer={() => showViewerWorkspace(true)}
 		onGoAbout={showAboutWorkspace}
 		onNewDrawing={newDrawingAction}
 		onOpenDrawing={openCadDrawing}
@@ -968,6 +977,7 @@
 		onToggleDecimal={toggleDecimalMode}
 		onToggleMessages={toggleMessagesDock}
 		onShowCommands={showCommandsHelp}
+		onRunCommand={runMenuCommand}
 	/>
 
 	<FileTabs
@@ -1027,6 +1037,7 @@
 					uneditableNotice = notice;
 					telaDoKernel?.aoNaoEditavel(notice);
 				}}
+				setCommandRunner={(run) => (runCommand = run)}
 			/>
 		</section>
 

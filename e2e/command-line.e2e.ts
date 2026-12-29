@@ -22,7 +22,7 @@ async function abrir(page: Page) {
 	await page.goto('/');
 	const chooser = page.waitForEvent('filechooser');
 	await page.getByRole('button', { name: 'Arquivo' }).click();
-	await page.getByRole('button', { name: 'Abrir desenho CAD' }).click();
+	await page.getByRole('button', { name: 'Abrir...' }).click();
 	await (await chooser).setFiles(FIXTURE);
 	const tela = page.locator('canvas[data-tela="kernel"]');
 	await expect(tela).toHaveAttribute('data-entidades', '2', { timeout: 30_000 });
@@ -352,7 +352,7 @@ test('clique em entidade só do upstream: "entidade ainda não editável" (V7)',
 	await page.goto('/');
 	const chooser = page.waitForEvent('filechooser');
 	await page.getByRole('button', { name: 'Arquivo' }).click();
-	await page.getByRole('button', { name: 'Abrir desenho CAD' }).click();
+	await page.getByRole('button', { name: 'Abrir...' }).click();
 	await (await chooser).setFiles(path.join(process.cwd(), 'e2e/fixtures/with-unsupported.dxf'));
 	const tela = page.locator('canvas[data-tela="kernel"]');
 	// A LINE é do kernel; a SOLID, de (10,10) a (40,40), só o upstream desenha.
@@ -552,5 +552,51 @@ test.describe('digitar em qualquer lugar vai para a linha (C13–C15)', () => {
 		await page.keyboard.type('L');
 		// Escondida, a linha sai da árvore de acessibilidade: vai pelo seletor.
 		await expect(page.locator('input[aria-label="Linha de comando"]')).toHaveValue('');
+	});
+});
+
+test.describe('os menus chamam o comando como se fosse digitado (spec 11, I15)', () => {
+	async function menu(page: Page, nome: string, item: string) {
+		await page.getByRole('button', { name: nome, exact: true }).click();
+		await page.getByRole('menu', { name: nome }).getByRole('menuitem', { name: item }).click();
+	}
+
+	test('Desenhar > Linha começa o LINE, com o eco, e cancela o que estava em curso', async ({
+		page
+	}) => {
+		test.setTimeout(60_000);
+		await page.goto('/');
+		await expect(page.locator('canvas[data-tela="kernel"]')).toBeVisible();
+		const linha = page.getByRole('textbox', { name: 'Linha de comando' });
+		const historico = page.getByRole('log', { name: 'Histórico de comandos' });
+
+		await menu(page, 'Desenhar', 'Linha');
+		await expect(linha).toHaveAttribute('data-prompt', PRIMEIRO);
+		await expect(historico).toContainText('Comando: _LINE');
+
+		// Em curso, outro item cancela antes.
+		await menu(page, 'Modificar', 'Mover');
+		await expect(historico).toContainText('*Cancelado*');
+		await expect(historico).toContainText('Comando: _MOVE');
+		await expect(linha).not.toHaveAttribute('data-prompt', PRIMEIRO);
+		await expect(linha).not.toHaveAttribute('data-prompt', LIVRE);
+	});
+
+	test('a partir da aba Início, o menu leva ao desenho e começa o comando', async ({ page }) => {
+		test.setTimeout(60_000);
+		await page.goto('/');
+		await expect(page.locator('canvas[data-tela="kernel"]')).toBeVisible();
+		await page
+			.getByRole('tablist', { name: 'Desenhos abertos' })
+			.getByRole('tab', { name: 'Início' })
+			.click();
+		await menu(page, 'Desenhar', 'Linha');
+		await expect(
+			page.getByRole('tablist', { name: 'Desenhos abertos' }).getByRole('tab', { name: 'Desenho1' })
+		).toHaveAttribute('aria-selected', 'true');
+		await expect(page.getByRole('textbox', { name: 'Linha de comando' })).toHaveAttribute(
+			'data-prompt',
+			PRIMEIRO
+		);
 	});
 });

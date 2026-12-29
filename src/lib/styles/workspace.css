@@ -449,8 +449,9 @@
 	opacity: 0.75;
 }
 
-/* Item de alternância: a marca diz se está ligado, como nos menus do AutoCAD. */
-.menu-item[role='menuitemcheckbox'][aria-checked='true']::after {
+/* Item de alternância ou de escolha: a marca diz qual está ligado, como no AutoCAD. */
+.menu-item[role='menuitemcheckbox'][aria-checked='true']::after,
+.menu-item[role='menuitemradio'][aria-checked='true']::after {
 	content: '✓';
 	float: right;
 	margin-left: 1rem;

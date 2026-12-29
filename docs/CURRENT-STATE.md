@@ -13,8 +13,8 @@
 - **Data:** 2026-12-29
 - **Branch:** `feat/kernel-cad-k3` · PR em rascunho
   [#2](https://github.com/psiagoleal/neocad/pull/2)
-- **Commit:** o do MT-UI-17, feito pelo mantenedor (o hash entra na rodada seguinte);
-  antes, `16b8977` (MT-UI-16)
+- **Commit:** o do MT-UI-10, feito pelo mantenedor (o hash entra na rodada seguinte);
+  antes, `779c91a` (MT-UI-17) e `16b8977` (MT-UI-16)
 - **Estado da árvore:** limpa após o commit · **DoD:** ver a mensagem do commit
   (`pnpm build` com o orçamento, `pnpm lint`, `pnpm check`, `pnpm test`, `make e2e`)
 
@@ -29,6 +29,10 @@
   comando; `Enter` e `Espaço` fora de um controle agem como na linha. Campo de texto,
   diálogo aberto, a aba `Início` e teclas com `Ctrl`/`Alt`/`Meta` ficam de fora.
   Critérios C13–C15 na spec 08.
+- **MT-UI-10:** barra de menus clássica, só com os menus que têm item, na ordem do
+  AutoCAD; `Desenhar` e `Modificar` vêm do registro de comandos (`menus.ts`) e começam
+  o comando como `_<NOME>`, com o eco; `Abrir...`; `Janela` lista `Início` e o desenho.
+  Critérios I13–I16 na spec 11. O rótulo "Concordância" fica a confirmar na ajuda.
 - Corrigido: o selo de mensagens não lidas fazia a barra de menus crescer ao chegar a
   primeira mensagem, mudando a altura do desenho; a barra tem altura fixa.
 - Testes de clique: `e2e/vista.ts` (comum a `command-line` e `kernel-view`) afasta a
@@ -54,8 +58,8 @@
 
 ## Próximo passo sugerido
 
-1. Registrar aqui o hash do commit do MT-UI-17.
-2. MT-UI-10 (barra de menus clássica), MT-UI-11 a 14.
+1. Registrar aqui o hash do commit do MT-UI-10.
+2. MT-UI-11 (tema escuro por padrão), depois MT-UI-12 a 14.
 3. MT-KV-17 (abertura em ~7 s no WebKitGTK), medindo por etapa.
 
 ## Impedimentos abertos

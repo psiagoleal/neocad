@@ -30,6 +30,7 @@
 		setChoiceMode: (onChoose: ((choice: Escolha) => void) | null) => void;
 		setPointMode: (onPoint: ((point: CadPoint) => void) | null) => void;
 		setUneditableNotice: (notice: (type: string) => void) => void;
+		setCommandRunner: (run: (command: string) => void) => void;
 	};
 
 	let {
@@ -53,7 +54,8 @@
 		allEntities,
 		setChoiceMode,
 		setPointMode,
-		setUneditableNotice
+		setUneditableNotice,
+		setCommandRunner
 	}: ViewerScreenProps = $props();
 
 	let tela: TelaDoKernel | null = null;
@@ -102,6 +104,7 @@
 			definirEscolha={setChoiceMode}
 			definirPonto={setPointMode}
 			definirAvisoNaoEditavel={setUneditableNotice}
+			definirExecutor={setCommandRunner}
 		/>
 	</div>
 

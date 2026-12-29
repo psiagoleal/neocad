@@ -2,10 +2,10 @@
 
 # 11 — Interface do aplicativo
 
-- **Estado:** Parcial. Abertura no desenho novo e aba `Início` (I1–I4, 2026-11-04) e
-  casca compacta (I5–I8, 2026-11-28) e linha de comando flutuante com as abas de espaço
-  embaixo (I9–I12, 2026-12-29) com critérios; os demais itens fecham os seus
-  quando o ticket abrir.
+- **Estado:** Parcial, com critérios para: abertura no desenho novo e aba `Início`
+  (I1–I4, 2026-11-04); casca compacta (I5–I8, 2026-11-28); linha de comando flutuante e
+  abas de espaço embaixo (I9–I12); barra de menus clássica (I13–I16, 2026-12-29). Os
+  demais itens ganham critérios quando o ticket abrir.
 - **Fase:** UI/UX · **ADRs:** 0007, 0008 · **Relacionadas:** 07, 08, 10
 
 ## Problema e resultado esperado
@@ -79,12 +79,12 @@ tem 270 px de altura: a barra do topo empilha em três linhas abaixo de 1360 px 
 largura (162 px), o cabeçalho "Canvas CAD" leva 44 px e as margens e bordas em volta,
 mais uns 60 px. A linha de comando, ainda encaixada embaixo, sai da conta no MT-UI-16.
 
-| id  | critério                                                                                                                                                                                                                                                                                                                                | prova                |
-| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- |
-| I5  | Numa janela de 1280×720, a área de desenho DEVE ter pelo menos 540 px de altura e 1270 px de largura.                                                                                                                                                                                                                                   | `pnpm test:e2e home` |
-| I6  | A partir de 1024 px de largura, a barra de menus DEVE caber numa linha só, com até 32 px de altura, e os menus de cima, as abas de arquivo e as abas de espaço DEVEM ter até 28 px de altura cada; os itens de um menu aberto DEVEM ter até 26 px.                                                                                      | `pnpm test:e2e home` |
-| I7  | NÃO DEVE haver cabeçalho entre as abas de arquivo e a área de desenho; o nome do desenho fica na aba, e o que os botões do cabeçalho faziam fica nos menus (`Arquivo > Abrir`, `Exibir > Ajustar vista ao desenho`, `Exibir > Alternar fundo`). As mensagens têm um acesso só, na barra de menus; nada flutua sobre a linha de comando. | `pnpm test:e2e home` |
-| I8  | QUANDO um arquivo está carregando, o progresso DEVE aparecer sobre a área de desenho, sem mudar a altura dela.                                                                                                                                                                                                                          | `pnpm test:e2e home` |
+| id  | critério                                                                                                                                                                                                                                                                                                                                   | prova                |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------- |
+| I5  | Numa janela de 1280×720, a área de desenho DEVE ter pelo menos 540 px de altura e 1270 px de largura.                                                                                                                                                                                                                                      | `pnpm test:e2e home` |
+| I6  | A partir de 1024 px de largura, a barra de menus DEVE caber numa linha só, com até 32 px de altura, e os menus de cima, as abas de arquivo e as abas de espaço DEVEM ter até 28 px de altura cada; os itens de um menu aberto DEVEM ter até 26 px.                                                                                         | `pnpm test:e2e home` |
+| I7  | NÃO DEVE haver cabeçalho entre as abas de arquivo e a área de desenho; o nome do desenho fica na aba, e o que os botões do cabeçalho faziam fica nos menus (`Arquivo > Abrir...`, `Exibir > Ajustar vista ao desenho`, `Exibir > Alternar fundo`). As mensagens têm um acesso só, na barra de menus; nada flutua sobre a linha de comando. | `pnpm test:e2e home` |
+| I8  | QUANDO um arquivo está carregando, o progresso DEVE aparecer sobre a área de desenho, sem mudar a altura dela.                                                                                                                                                                                                                             | `pnpm test:e2e home` |
 
 ## Critérios de aceite (EARS) — linha de comando flutuante e abas de espaço
 
@@ -99,3 +99,23 @@ o que muda é o que fica à vista.
 | I10 | ENQUANTO o histórico está fechado e nenhum comando foi confirmado há pouco, só a entrada (prompt e caixa de texto) DEVE estar à vista, sem linha do histórico. QUANDO o usuário clica no botão `Histórico` da linha, o histórico inteiro DEVE aparecer, rolado até a última linha, e o botão DEVE ficar marcado como aberto (`aria-expanded`); um segundo clique DEVE fechá-lo.           | `pnpm test:e2e command-line`                           |
 | I11 | QUANDO o usuário confirma uma entrada com o histórico fechado, a linha DEVE mostrar, acima da entrada, só as linhas do comando daquela entrada (do eco do nome dele em diante), ENQUANTO ele está em curso e por 5 s depois que termina; linhas de comandos anteriores NÃO DEVEM aparecer. Um aviso fora de comando (entidade não editável, spec 07, V7) aparece do mesmo jeito, sozinho. | `pnpm test:e2e command-line`                           |
 | I12 | ENQUANTO a aba do desenho está à mostra, as abas de espaço DEVEM ficar numa faixa abaixo da área de desenho, fora dela, com uma aba por espaço e `Model` primeiro, também num desenho novo, que só tem o espaço-modelo; a altura da área de desenho NÃO DEVE mudar ao abrir um desenho com layouts.                                                                                       | `pnpm test:e2e home`; `pnpm test:e2e kernel-view` (V1) |
+
+## Critérios de aceite (EARS) — barra de menus clássica
+
+Os menus seguem os do AutoCAD, na ordem dele (ver as decisões acima), e só aparecem
+com o que o NeoCAD faz: um menu sem item fica fora até ganhar o primeiro. Os itens de
+`Desenhar` e `Modificar` saem do registro de comandos (`comandos.ts`, ADR 0011) pela
+tabela `src/lib/command-line/menus.ts`, que diz o rótulo e o comando de cada item.
+
+**Rótulos:** o da ajuda oficial do AutoCAD em português, quando confirmado ("Rotacionar",
+"Chanfro", "Deslocamento", 2026-12-29); nos demais, o nome oficial do comando em
+português (spec 08, tabela), com a inicial maiúscula. "Concordância" (`FILLET`, cujo
+nome digitado é `CONCORD`) segue o rótulo da faixa de opções e fica a confirmar na
+ajuda.
+
+| id  | critério                                                                                                                                                                                                                                                                                                                                                                                     | prova                                   |
+| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
+| I13 | A barra de menus DEVE mostrar os menus na ordem `Arquivo`, `Editar`, `Exibir`, `Inserir`, `Formatar`, `Ferramentas`, `Desenhar`, `Cotar`, `Modificar`, `Janela`, `Ajuda`, só os que têm ao menos um item; um menu sem item NÃO DEVE aparecer. Hoje: `Arquivo`, `Editar`, `Exibir`, `Desenhar`, `Modificar`, `Janela`, `Ajuda`.                                                               | `pnpm test:e2e home`                    |
+| I14 | `Desenhar` e `Modificar` DEVEM ter um item para cada comando do registro, e só eles, na ordem do AutoCAD: `Desenhar > Linha`; `Modificar > Apagar, Copiar, Espelhar, Deslocamento, Mover, Rotacionar, Escala, Aparar, Estender, Chanfro, Concordância`.                                                                                                                                      | `pnpm test menus`; `pnpm test:e2e home` |
+| I15 | QUANDO o usuário escolhe um item de `Desenhar` ou `Modificar`, o comando DEVE começar como se fosse digitado com o nome em inglês e o prefixo `_` (o eco `Comando: _LINE` no histórico e o prompt do comando), também a partir da aba `Início`, que dá lugar à do desenho; SE há um comando em curso, ENTÃO ele DEVE ser cancelado antes, com o `*Cancelado*` no histórico, como no AutoCAD. | `pnpm test:e2e command-line`            |
+| I16 | `Arquivo` DEVE chamar o item de abrir de `Abrir...`, como no AutoCAD. `Janela` DEVE listar `Início` e o desenho aberto, pelo nome, com o que está à mostra marcado (`aria-checked`); escolher um DEVE mostrá-lo, como a aba (I2).                                                                                                                                                            | `pnpm test:e2e home`                    |

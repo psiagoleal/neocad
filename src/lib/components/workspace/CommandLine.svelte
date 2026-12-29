@@ -34,6 +34,8 @@
 		definirPonto: (aoApontar: ((ponto: CadPoint) => void) | null) => void;
 		/** Recebe quem escreve no histórico o aviso de entidade não editável (spec 07, V7). */
 		definirAvisoNaoEditavel: (aviso: (tipo: string) => void) => void;
+		/** Recebe quem começa um comando pelo nome em inglês, para os menus (spec 11, I15). */
+		definirExecutor: (executar: (comando: string) => void) => void;
 	};
 
 	let {
@@ -44,7 +46,8 @@
 		todas,
 		definirEscolha,
 		definirPonto,
-		definirAvisoNaoEditavel
+		definirAvisoNaoEditavel,
+		definirExecutor
 	}: CommandLineProps = $props();
 
 	/** Linhas guardadas no histórico; as mais antigas saem. */
@@ -144,6 +147,16 @@
 			acrescentar({ tipo: 'erro', texto: mensagemNaoEditavel(tipo) });
 			mostrarComando();
 			void rolarHistorico();
+		});
+		// O item de menu cancela o que está em curso e digita `_<COMANDO>`, como as
+		// macros dos menus do AutoCAD (I15).
+		definirExecutor((comando) => {
+			if (motor.emCurso != null) {
+				texto = '';
+				motor.cancelar();
+				sincronizar();
+			}
+			confirmar(`_${comando}`);
 		});
 		return () => clearTimeout(temporizador);
 	});

@@ -30,7 +30,7 @@ async function abrirDesenho(page: Page, caminho: string): Promise<void> {
 
 	const chooser = page.waitForEvent('filechooser');
 	await page.getByRole('button', { name: 'Arquivo' }).click();
-	await page.getByRole('button', { name: 'Abrir desenho CAD' }).click();
+	await page.getByRole('button', { name: 'Abrir...' }).click();
 	await (await chooser).setFiles(caminho);
 
 	await expect(page.getByText('Desenho carregado com sucesso')).toBeVisible({ timeout: 30_000 });
@@ -80,7 +80,7 @@ async function abrirSoPeloKernel(page: Page, caminho: string): Promise<void> {
 	await page.goto('/');
 	const chooser = page.waitForEvent('filechooser');
 	await page.getByRole('button', { name: 'Arquivo' }).click();
-	await page.getByRole('button', { name: 'Abrir desenho CAD' }).click();
+	await page.getByRole('button', { name: 'Abrir...' }).click();
 	await (await chooser).setFiles(caminho);
 }
 

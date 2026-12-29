@@ -21,7 +21,7 @@ async function abrirSintetico(page: Page, caminho: string): Promise<void> {
 	await page.goto('/');
 	const chooser = page.waitForEvent('filechooser');
 	await page.getByRole('button', { name: 'Arquivo' }).click();
-	await page.getByRole('button', { name: 'Abrir desenho CAD' }).click();
+	await page.getByRole('button', { name: 'Abrir...' }).click();
 	await (await chooser).setFiles(caminho);
 }
 
