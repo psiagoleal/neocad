@@ -4,6 +4,7 @@
 	import AboutScreen from '$lib/components/workspace/AboutScreen.svelte';
 	import ToolBar from '$lib/components/workspace/ToolBar.svelte';
 	import { mensagemDeBloqueios, vigiarBloqueios } from '$lib/services/bloqueios-csp';
+	import { marcarAbertura } from '$lib/services/tempos-de-abertura';
 	import Ribbon from '$lib/components/workspace/Ribbon.svelte';
 	import AppTopMenu from '$lib/components/workspace/AppTopMenu.svelte';
 	import FileTabs from '$lib/components/workspace/FileTabs.svelte';
@@ -484,7 +485,9 @@
 	async function readDxfWithKernel(payload: CadDocumentPayload): Promise<CadDxfOpenReport | null> {
 		try {
 			kernelDocument ??= await CadDocument.create();
+			marcarAbertura('kernel-criado');
 			const report = kernelDocument.openDxf(payload.content);
+			marcarAbertura('dxf-lido');
 
 			kernelReadNatively = true;
 			desenhos.marcarAberto();
@@ -696,12 +699,14 @@
 		// que faz um arquivo que o parser de terceiro não abre continuar sendo um
 		// documento aqui.
 		const kernelReport = isDxfPayload(payload.fileName) ? await readDxfWithKernel(payload) : null;
+		marcarAbertura('kernel-leu');
 
 		// O que a tela própria já desenha, o upstream não desenha de novo (MT-KV-13a).
 		viewerController.definirTiposDoKernel(
 			kernelReport != null && isKernelScreenVisible ? screenEntityTypes() : []
 		);
 		const isSuccess = await viewerController.openDocument(payload, 'write');
+		marcarAbertura('upstream-aberto');
 
 		if (isSuccess) {
 			if (kernelReport != null && isKernelScreenVisible) {
@@ -737,7 +742,9 @@
 		};
 
 		try {
+			marcarAbertura('escolha');
 			const payload = await selectCadDocument();
+			marcarAbertura('arquivo-lido');
 
 			if (payload == null) {
 				pushNotification('info', 'A abertura do desenho foi cancelada.');
@@ -822,7 +829,9 @@
 			};
 
 			const source = isTauriRuntime ? 'tauri' : 'browser';
+			marcarAbertura('escolha');
 			const payload = await createCadDocumentPayloadFromFile(file, source);
+			marcarAbertura('arquivo-lido');
 			await openCadPayload(payload);
 			pushNotification('info', `Arquivo recebido por arrastar e soltar: ${payload.fileName}`);
 		} catch (error) {

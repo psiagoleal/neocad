@@ -101,6 +101,18 @@ impl BlockRecord {
         true
     }
 
+    /// Acrescenta ao fim da ordem de desenho uma entidade **recém-criada**, sem
+    /// procurá-la no bloco.
+    ///
+    /// Só serve para o identificador que a arena acabou de devolver: ele ocupa um
+    /// slot que estava vago, e os blocos só guardam entidades vivas, então não
+    /// pode estar aqui. A procura de [`Self::push_entity`] percorre o bloco
+    /// inteiro, e na abertura de um desenho isso fazia a montagem crescer com o
+    /// quadrado do número de entidades (MT-KV-17).
+    pub(crate) fn push_new_entity(&mut self, entity: EntityId) {
+        self.entities.push(entity);
+    }
+
     /// Insere uma entidade em uma posição específica da ordem de desenho.
     ///
     /// Existe para que desfazer uma remoção devolva a entidade ao lugar de onde

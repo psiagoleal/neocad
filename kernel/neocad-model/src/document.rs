@@ -480,7 +480,7 @@ impl Document {
         self.blocks
             .get_mut(block)
             .ok_or(DocumentError::UnknownBlock)?
-            .push_entity(id);
+            .push_new_entity(id);
 
         Ok(id)
     }
@@ -1417,6 +1417,42 @@ mod tests {
             document.blocks().model_space_record().entities().to_owned(),
             vec![id],
             "a entidade tem de entrar também na lista do bloco"
+        );
+    }
+
+    /// Menor tempo, em três rodadas, de inserir `n` entidades no espaço-modelo.
+    fn tempo_de_inserir(n: u32) -> std::time::Duration {
+        (0..3)
+            .map(|_| {
+                let mut document = Document::new();
+                let camada = document.layers().default_layer();
+                let inicio = std::time::Instant::now();
+
+                for i in 0..n {
+                    document
+                        .insert_in_model_space(line(camada, f64::from(i)))
+                        .expect("camada existe");
+                }
+
+                inicio.elapsed()
+            })
+            .min()
+            .expect("três rodadas")
+    }
+
+    /// Abrir um desenho insere uma entidade por vez: o custo de cada uma não pode
+    /// crescer com o tamanho do bloco (spec 00, N1; MT-KV-17). Quatro vezes mais
+    /// entidades custam ~4× no caso linear e ~16× no quadrático; o corte em 8×
+    /// separa os dois com folga para o ruído da máquina.
+    #[test]
+    fn inserir_entidades_custa_tempo_linear() {
+        let pequeno = tempo_de_inserir(10_000);
+        let grande = tempo_de_inserir(40_000);
+        let razao = grande.as_secs_f64() / pequeno.as_secs_f64().max(1e-9);
+
+        assert!(
+            razao < 8.0,
+            "4× entidades custaram {razao:.1}× ({pequeno:?} → {grande:?}): inserção quadrática"
         );
     }
 

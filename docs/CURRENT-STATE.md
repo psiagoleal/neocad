@@ -13,8 +13,8 @@
 - **Data:** 2026-12-29
 - **Branch:** `feat/kernel-cad-k3` · PR em rascunho
   [#2](https://github.com/psiagoleal/neocad/pull/2)
-- **Commit:** o do MT-UI-02, feito pelo mantenedor (o hash entra na rodada seguinte);
-  antes, `6908fa6` (MT-UI-01), `c80d041` (MT-UI-14), `fcc7de6` (MT-UI-13), `5b391dc` (MT-UI-12), `afded5c` (MT-UI-11), `3e13c0c` (MT-UI-10), `779c91a` (MT-UI-17) e `16b8977` (MT-UI-16)
+- **Commit:** o do MT-KV-17, feito pelo mantenedor (o hash entra na rodada seguinte);
+  antes, `fdf6beb` (MT-UI-02), `6908fa6` (MT-UI-01), `c80d041` (MT-UI-14), `fcc7de6` (MT-UI-13), `5b391dc` (MT-UI-12), `afded5c` (MT-UI-11), `3e13c0c` (MT-UI-10), `779c91a` (MT-UI-17) e `16b8977` (MT-UI-16)
 - **Estado da árvore:** limpa após o commit · **DoD:** ver a mensagem do commit
   (`pnpm build` com o orçamento, `pnpm lint`, `pnpm check`, `pnpm test`, `make e2e`)
 
@@ -55,6 +55,10 @@
   fontes do upstream passou a ser o próprio app; os estilos do upstream e do SvelteKit
   entraram por hash. S6 dividido em S6a (imagem remota não é buscada) e S6b (aviso com
   a contagem do que a política bloquear). Spec 09: S3, S3b, S6a, S6b.
+- **MT-KV-17 (falta a conferência no app):** a abertura dos 100 mil estava presa na
+  montagem do documento no kernel, quadrática (`push_entity` procurava duplicata a cada
+  inserção). Corrigido: no WebKitGTK, a tela sai em ~1,2 s (antes ~4,2 s); no Chromium,
+  N1 em ~1,9 s (antes ~3,5 s). Medida por etapa no ticket.
 - Corrigido: o selo de mensagens não lidas fazia a barra de menus crescer ao chegar a
   primeira mensagem, mudando a altura do desenho; a barra tem altura fixa.
 - Testes de clique: `e2e/vista.ts` (comum a `command-line` e `kernel-view`) afasta a
@@ -76,16 +80,16 @@
 
 ## Em andamento
 
-- Nada em andamento.
+- MT-KV-17: falta o mantenedor abrir os 100 mil no app empacotado (`make dist-test`)
+  e conferir os 5 s.
 
 ## Próximo passo sugerido
 
-1. Registrar aqui o hash do commit do MT-UI-02.
-2. MT-UI-03 (S4 no app empacotado, Linux e Windows, com o mantenedor): conferir também
+1. Registrar aqui o hash do commit do MT-KV-17.
+2. Conferência do MT-KV-17 no app empacotado, Linux (com o mantenedor).
+3. MT-UI-03 (S4 no app empacotado, Linux e Windows, com o mantenedor): conferir também
    `ipc:`, o `tauri dev` e se o Tauri, ao acrescentar os hashes dele à política, não
    anula os de `style-src-elem`.
-3. Depois da CSP, MT-KV-17 (abertura em ~7 s no WebKitGTK), como decidido com o
-   mantenedor em 2026-12-29.
 
 ## Impedimentos abertos
 

@@ -33,8 +33,10 @@ UI começa pelo que não depende de KV.
       R12 a AC1032 lidos em teste.
 - [ ] [MT-QP-09](tickets/qp-provas-das-specs.md#mt-qp-09-testes-de-propriedade-da-geometria-review-b4) —
       interseção, paralela e transformação.
-- [ ] [MT-KV-17](tickets/kv-kernel-e-o-que-se-ve.md#mt-kv-17-abertura-do-desenho-grande-no-app-empacotado-n1-no-webkitgtk) —
-      N1 no app empacotado: 100 mil abrem em ~7 s no WebKitGTK.
+- [>] [MT-KV-17](tickets/kv-kernel-e-o-que-se-ve.md#mt-kv-17-abertura-do-desenho-grande-no-app-empacotado-n1-no-webkitgtk) — falta
+  a conferência no app empacotado · N1 no WebKitGTK: de ~4,2 s para ~1,2 s.
+  N1 no app empacotado: 100 mil abriam em ~7 s no WebKitGTK · falta a conferência
+  do mantenedor no app empacotado.
 - [ ] [MT-KV-15b](tickets/kv-kernel-e-o-que-se-ve.md#mt-kv-15b-verificação-na-nvidia-windows) —
       verificação na NVIDIA, Windows — bloqueado por máquina Windows com NVIDIA.
 - [ ] [MT-UI-03](tickets/ui-interface.md#mt-ui-03-conferir-a-csp-no-app-empacotado) —

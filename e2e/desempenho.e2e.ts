@@ -39,6 +39,17 @@ async function abrirSintetico(page: Page): Promise<{ ms: number; tela: Locator }
 	await writeFile(caminho, texto);
 
 	await page.goto('/');
+	await expect(page.locator('canvas[data-tela="kernel"]')).toBeVisible();
+	// A tela mostrando o desenho inteiro vira a marca `tela`, ao lado das do app (MT-KV-17).
+	await page.evaluate((total) => {
+		const canvas = document.querySelector('canvas[data-tela="kernel"]')!;
+		new MutationObserver((_m, observador) => {
+			if (canvas.getAttribute('data-entidades') === String(total)) {
+				performance.mark('neocad:abertura:tela');
+				observador.disconnect();
+			}
+		}).observe(canvas, { attributes: true, attributeFilter: ['data-entidades'] });
+	}, contagem.modelo);
 	const chooser = page.waitForEvent('filechooser');
 	const inicio = Date.now();
 	await page.getByRole('button', { name: 'Arquivo' }).click();
@@ -114,6 +125,25 @@ test.describe('desempenho no desenho sintético (spec 00, N1–N3)', () => {
 		const { ms } = await abrirSintetico(page);
 
 		test.info().annotations.push({ type: 'N1-ms', description: String(ms) });
+		// As etapas, desde a escolha (MT-KV-17); o upstream termina depois da tela.
+		await expect
+			.poll(
+				() =>
+					page.evaluate(
+						() => performance.getEntriesByName('neocad:abertura:upstream-aberto').length
+					),
+				{ timeout: 60_000 }
+			)
+			.toBe(1);
+		const etapas = await page.evaluate(() => {
+			const marcas = performance
+				.getEntriesByType('mark')
+				.filter((m) => m.name.startsWith('neocad:abertura:'));
+			const zero = marcas.find((m) => m.name.endsWith(':escolha'))?.startTime ?? 0;
+			return marcas.map((m) => `${m.name.slice(16)} ${Math.round(m.startTime - zero)}`).join(', ');
+		});
+		test.info().annotations.push({ type: 'N1-etapas', description: etapas });
+		console.log(`N1 ${ms} ms; etapas (ms desde a escolha): ${etapas}`);
 		expect(ms).toBeLessThanOrEqual(5000);
 	});
 

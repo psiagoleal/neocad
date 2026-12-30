@@ -634,6 +634,31 @@ no histórico) já está no motor e vale para todas.
   no app empacotado, conferido pelo mantenedor.
 - **Fora de escopo:** o tempo do upstream ao desenhar o não modelado.
 - **Depende de:** nenhum.
+- **Medida (2026-12-29):** marcas `neocad:abertura:<etapa>` (`performance.mark`, em
+  `services/tempos-de-abertura.ts`), lidas pelo teste N1 e por um roteiro em WebKitGTK
+  2 (o motor do Tauri no Linux) sob Xvfb, soltando o sintético de 100 mil. Em ms desde
+  a escolha:
+
+  | Etapa                          | Chromium, antes | WebKitGTK, antes | Chromium, depois | WebKitGTK, depois |
+  | ------------------------------ | --------------- | ---------------- | ---------------- | ----------------- |
+  | arquivo lido                   | ~35             | ~40–100          | ~30              | ~45               |
+  | DXF lido no kernel (`openDxf`) | ~2 040          | ~3 500           | ~490             | ~500              |
+  | tela com o desenho (N1)        | ~2 530          | ~4 200           | ~990             | ~1 190            |
+  | upstream terminou              | ~5 900          | ~7 900           | ~4 270           | ~4 880            |
+
+  **A hipótese do ticket estava errada:** os ~3 s antes da porcentagem não eram a
+  leitura do arquivo, e sim a montagem do documento no kernel, que roda antes de o
+  upstream começar. Nativamente, `build_document` levava 2,03 s dos 2,3 s: cada
+  entidade inserida passava por `BlockRecord::push_entity`, que procura duplicata com
+  `Vec::contains`, e a montagem crescia com o quadrado do número de entidades.
+
+- **Resultado (2026-12-29):** a inserção de entidade recém-criada usa
+  `push_new_entity`, sem a procura (o id vem de slot vago da arena e os blocos só
+  guardam entidades vivas). Teste `inserir_entidades_custa_tempo_linear`: vermelho com
+  4× entidades custando 15,9× (229 ms → 3,63 s); verde depois. `build_document` nativo:
+  2,03 s → 23 ms. O teste N1 passou a registrar as etapas. Falta: o mantenedor conferir
+  o N1 no app empacotado (a leitura pelo diálogo e pelo IPC do Tauri não é medível
+  aqui, e a CSP do MT-UI-01 ainda não foi vista no app, MT-UI-03).
 
 ### MT-KV-15b: Verificação na NVIDIA, Windows
 
