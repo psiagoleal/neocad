@@ -7,8 +7,8 @@
 	"packageManager": "pnpm@11.12.0",
 	"scripts": {
 		"dev": "pnpm workers:sync && pnpm kernel:build:dev && vite dev",
-		"build": "pnpm workers:sync && pnpm kernel:build && vite build",
-		"preview": "vite preview",
+		"build": "pnpm workers:sync && pnpm kernel:build && vite build && node scripts/partida-externa.mjs && pnpm size:check",
+		"preview": "node scripts/servir-build.mjs",
 		"tauri": "tauri",
 		"prepare": "svelte-kit sync || echo ''",
 		"check": "pnpm kernel:build && svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
@@ -24,7 +24,8 @@
 		"licenses:list": "node scripts/check-licenses.mjs --list",
 		"kernel:build": "node scripts/build-kernel.mjs",
 		"kernel:build:dev": "node scripts/build-kernel.mjs --dev",
-		"kernel:check": "node scripts/build-kernel.mjs --check"
+		"kernel:check": "node scripts/build-kernel.mjs --check",
+		"size:check": "node scripts/size-budget.mjs"
 	},
 	"devDependencies": {
 		"@eslint/compat": "^2.0.4",

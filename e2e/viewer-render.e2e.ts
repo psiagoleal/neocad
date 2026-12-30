@@ -14,7 +14,7 @@
  */
 
 import path from 'node:path';
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 
 const fixture = path.join(process.cwd(), 'e2e', 'fixtures', 'minimal.dxf');
 
@@ -24,18 +24,28 @@ test('o canvas do viewer tem altura real após abrir um DXF', async ({ page }) =
 	await page.goto('/');
 
 	const fileChooserPromise = page.waitForEvent('filechooser');
-	await page.getByRole('button', { name: 'Abrir desenho CAD' }).first().click();
+	await page.getByRole('button', { name: 'Arquivo' }).click();
+	await page.getByRole('button', { name: 'Abrir...' }).click();
 	const fileChooser = await fileChooserPromise;
 	await fileChooser.setFiles(fixture);
 
-	await expect(page.getByRole('heading', { name: 'minimal.dxf', exact: true })).toBeVisible({
+	await expect(
+		page
+			.getByRole('tablist', { name: 'Desenhos abertos' })
+			.getByRole('tab', { name: 'minimal.dxf' })
+	).toBeVisible({
 		timeout: 60_000
 	});
 
 	const viewerCanvas = page.locator('.viewer-container canvas').first();
 	await expect(viewerCanvas).toBeVisible();
 
-	// O bug deixava o canvas com altura ~0; exigimos uma área de desenho real.
+	// O bug deixava o canvas com altura ~0; exigimos uma área de desenho real. A
+	// barra de progresso ainda some depois do título (o kernel nomeia a aba antes do
+	// upstream terminar), então se espera a altura assentar.
+	await expect
+		.poll(async () => (await viewerCanvas.boundingBox())?.height ?? 0, { timeout: 10_000 })
+		.toBeGreaterThan(200);
 	const box = await viewerCanvas.boundingBox();
 	expect(box, 'o canvas do viewer deve existir e ter caixa de layout').not.toBeNull();
 	expect(box!.height).toBeGreaterThan(200);

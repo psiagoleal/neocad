@@ -9,6 +9,7 @@
 
 import { isTauri } from '@tauri-apps/api/core';
 import type { CadDocumentPayload } from '$lib/types/cad';
+import { marcarAbertura } from './tempos-de-abertura';
 
 const CAD_FILE_EXTENSIONS = ['dwg', 'dxf'] as const;
 
@@ -66,6 +67,7 @@ async function openCadFileFromTauri(): Promise<CadDocumentPayload | null> {
 		return null;
 	}
 
+	marcarAbertura('arquivo-escolhido');
 	const fileName = extractCadFileName(selectedPath);
 	const bytes = await readFile(selectedPath);
 
@@ -93,6 +95,7 @@ function openCadFileFromBrowser(): Promise<CadDocumentPayload | null> {
 			async () => {
 				const file = input.files?.[0];
 				cleanup();
+				marcarAbertura('arquivo-escolhido');
 
 				if (file == null) {
 					resolve(null);

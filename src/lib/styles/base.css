@@ -4,18 +4,32 @@ body {
 	overflow: hidden;
 }
 
+/* O invólucro do app.html; em classe porque a CSP barra `style` em atributo. */
+.raiz-do-app {
+	display: contents;
+}
+
+/*
+ * O anunciador de rotas do SvelteKit traz o estilo em atributo, que a CSP barra
+ * (spec 09); o mesmo estilo, aqui, o mantém escondido para quem vê.
+ */
+#svelte-announcer {
+	position: absolute;
+	left: 0;
+	top: 0;
+	clip: rect(0 0 0 0);
+	clip-path: inset(50%);
+	overflow: hidden;
+	white-space: nowrap;
+	width: 1px;
+	height: 1px;
+}
+
 body {
 	margin: 0;
 	min-height: 100dvh;
 	font-family: var(--font-family-base);
-	background:
-		radial-gradient(circle at top, rgba(77, 134, 255, 0.12), transparent 24%),
-		linear-gradient(
-			180deg,
-			var(--color-bg-top) 0%,
-			var(--color-bg-mid) 52%,
-			var(--color-bg-bottom) 100%
-		);
+	background: var(--color-bg);
 	color: var(--color-text);
 }
 

@@ -1,14 +1,17 @@
+<!-- Caminho relativo: src/lib/components/workspace/AppTopMenu.svelte -->
 <script lang="ts">
 	import type { CadHistoryState, CadRecentDocument } from '$lib/types/cad';
 	import type { WorkspaceView } from '$lib/components/workspace/types';
+	import { MENUS_DE_COMANDOS } from '$lib/command-line/menus';
 
-	type MenuKey = 'file' | 'edit' | 'view' | 'window' | 'help' | null;
+	/** Os menus de comandos usam o próprio nome (`Desenhar`, `Modificar`) como chave. */
+	type MenuKey = 'file' | 'edit' | 'view' | 'window' | 'help' | string | null;
 
 	type AppTopMenuProps = {
 		appName: string;
 		activeWorkspace: WorkspaceView;
+		/** O nome do desenho aberto, como na aba (spec 11, I16). */
 		currentDocumentTitle?: string | null;
-		hasVisitedViewerWorkspace: boolean;
 		unreadMessages: number;
 		isOpening: boolean;
 		recentDocuments: CadRecentDocument[];
@@ -18,6 +21,7 @@
 		onGoHome: () => void;
 		onGoViewer: () => void;
 		onGoAbout: () => void;
+		onNewDrawing: () => void | Promise<void>;
 		onOpenDrawing: () => void | Promise<void>;
 		onSaveDrawing: () => void | Promise<void>;
 		onSaveDrawingAs: () => void | Promise<void>;
@@ -26,16 +30,25 @@
 		onOpenRecent: (recentDocument: CadRecentDocument) => void | Promise<void>;
 		onClearRecents: () => void | Promise<void>;
 		onFitView: () => void;
-		onToggleBackground: () => void;
+		/** O tema claro está à mostra (spec 11, I18). */
+		temaClaro: boolean;
+		onToggleTheme: () => void;
+		/** A faixa de opções está à mostra (spec 11, I27). */
+		faixa: boolean;
+		onToggleRibbon: () => void;
+		/** Modo de vírgula decimal ligado (spec 10, D10). */
+		decimalVirgula: boolean;
+		onToggleDecimal: () => void;
 		onToggleMessages: () => void;
 		onShowCommands: () => void;
+		/** Começa o comando como se fosse digitado com `_` e o nome em inglês (I15). */
+		onRunCommand: (comando: string) => void;
 	};
 
 	let {
 		appName,
 		activeWorkspace,
 		currentDocumentTitle = null,
-		hasVisitedViewerWorkspace,
 		unreadMessages,
 		isOpening,
 		recentDocuments,
@@ -45,6 +58,7 @@
 		onGoHome,
 		onGoViewer,
 		onGoAbout,
+		onNewDrawing,
 		onOpenDrawing,
 		onSaveDrawing,
 		onSaveDrawingAs,
@@ -53,15 +67,21 @@
 		onOpenRecent,
 		onClearRecents,
 		onFitView,
-		onToggleBackground,
+		temaClaro,
+		onToggleTheme,
+		faixa,
+		onToggleRibbon,
+		decimalVirgula,
+		onToggleDecimal,
 		onToggleMessages,
-		onShowCommands
+		onShowCommands,
+		onRunCommand
 	}: AppTopMenuProps = $props();
 
 	let openMenu: MenuKey = $state(null);
 	let menuRoot: HTMLElement | null = $state(null);
 
-	function toggleMenu(menu: Exclude<MenuKey, null>): void {
+	function toggleMenu(menu: string): void {
 		openMenu = openMenu === menu ? null : menu;
 	}
 
@@ -106,11 +126,9 @@
 
 <svelte:document onclick={handleDocumentClick} onkeydown={handleDocumentKeydown} />
 
-<header class="top-menu card-panel" bind:this={menuRoot}>
+<header class="top-menu" bind:this={menuRoot}>
 	<div class="top-menu-bar">
-		<div class="menu-brand compact-brand">
-			<h1>{appName}</h1>
-		</div>
+		<span class="menu-brand">{appName}</span>
 
 		<nav class="menu-groups" aria-label="Menu principal do workspace">
 			<div class="menu-group">
@@ -125,8 +143,11 @@
 
 				{#if openMenu === 'file'}
 					<div class="menu-dropdown">
+						<button class="menu-item" type="button" onclick={() => runAction(onNewDrawing)}>
+							Novo
+						</button>
 						<button class="menu-item" type="button" onclick={() => runAction(onOpenDrawing)}>
-							{isOpening ? 'Abrindo desenho...' : 'Abrir desenho CAD'}
+							{isOpening ? 'Abrindo desenho...' : 'Abrir...'}
 						</button>
 
 						<div class="menu-divider"></div>
@@ -231,8 +252,32 @@
 						<button class="menu-item" type="button" onclick={() => runAction(onFitView)}>
 							Ajustar vista ao desenho
 						</button>
-						<button class="menu-item" type="button" onclick={() => runAction(onToggleBackground)}>
-							Alternar fundo do canvas
+						<button
+							class="menu-item"
+							type="button"
+							role="menuitemcheckbox"
+							aria-checked={temaClaro}
+							onclick={() => runAction(onToggleTheme)}
+						>
+							Tema claro
+						</button>
+						<button
+							class="menu-item"
+							type="button"
+							role="menuitemcheckbox"
+							aria-checked={faixa}
+							onclick={() => runAction(onToggleRibbon)}
+						>
+							Faixa de opções
+						</button>
+						<button
+							class="menu-item"
+							type="button"
+							role="menuitemcheckbox"
+							aria-checked={decimalVirgula}
+							onclick={() => runAction(onToggleDecimal)}
+						>
+							Vírgula decimal
 						</button>
 						<button class="menu-item" type="button" onclick={() => runAction(onToggleMessages)}>
 							Mostrar ou ocultar mensagens
@@ -240,6 +285,35 @@
 					</div>
 				{/if}
 			</div>
+
+			<!-- Desenhar e Modificar saem do registro de comandos (spec 11, I14, I15). -->
+			{#each MENUS_DE_COMANDOS as grupo (grupo.menu)}
+				<div class="menu-group">
+					<button
+						class:active={openMenu === grupo.menu}
+						class="menu-trigger"
+						type="button"
+						onclick={() => toggleMenu(grupo.menu)}
+					>
+						{grupo.menu}
+					</button>
+
+					{#if openMenu === grupo.menu}
+						<div class="menu-dropdown" role="menu" aria-label={grupo.menu}>
+							{#each grupo.itens as item (item.comando)}
+								<button
+									class="menu-item"
+									type="button"
+									role="menuitem"
+									onclick={() => runAction(() => onRunCommand(item.comando))}
+								>
+									{item.rotulo}
+								</button>
+							{/each}
+						</div>
+					{/if}
+				</div>
+			{/each}
 
 			<div class="menu-group">
 				<button
@@ -252,32 +326,28 @@
 				</button>
 
 				{#if openMenu === 'window'}
-					<div class="menu-dropdown">
+					<!-- As janelas abertas, como no AutoCAD: a aba Início e o desenho (I16). -->
+					<div class="menu-dropdown" role="menu" aria-label="Janela">
 						<button
-							class:active={activeWorkspace === 'home'}
 							class="menu-item"
 							type="button"
+							role="menuitemradio"
+							aria-checked={activeWorkspace === 'home'}
 							onclick={() => runAction(onGoHome)}
 						>
-							Integração do viewer
+							Início
 						</button>
-						<button
-							class:active={activeWorkspace === 'viewer'}
-							class="menu-item"
-							type="button"
-							onclick={() => runAction(onGoViewer)}
-							disabled={!hasVisitedViewerWorkspace && currentDocumentTitle == null}
-						>
-							Canvas CAD
-						</button>
-						<button
-							class:active={activeWorkspace === 'about'}
-							class="menu-item"
-							type="button"
-							onclick={() => runAction(onGoAbout)}
-						>
-							Sobre
-						</button>
+						{#if currentDocumentTitle != null}
+							<button
+								class="menu-item"
+								type="button"
+								role="menuitemradio"
+								aria-checked={activeWorkspace === 'viewer'}
+								onclick={() => runAction(onGoViewer)}
+							>
+								{currentDocumentTitle}
+							</button>
+						{/if}
 					</div>
 				{/if}
 			</div>
@@ -307,9 +377,6 @@
 		</nav>
 
 		<div class="top-menu-actions">
-			{#if currentDocumentTitle}
-				<span class="top-menu-document-name">{currentDocumentTitle}</span>
-			{/if}
 			<button class="utility-button" type="button" onclick={onToggleMessages}>
 				Mensagens
 				{#if unreadMessages > 0}

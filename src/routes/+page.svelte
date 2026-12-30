@@ -1,7 +1,13 @@
+<!-- Caminho relativo: src/routes/+page.svelte -->
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import AboutScreen from '$lib/components/workspace/AboutScreen.svelte';
+	import ToolBar from '$lib/components/workspace/ToolBar.svelte';
+	import { mensagemDeBloqueios, vigiarBloqueios } from '$lib/services/bloqueios-csp';
+	import { marcarAbertura } from '$lib/services/tempos-de-abertura';
+	import Ribbon from '$lib/components/workspace/Ribbon.svelte';
 	import AppTopMenu from '$lib/components/workspace/AppTopMenu.svelte';
+	import FileTabs from '$lib/components/workspace/FileTabs.svelte';
 	import HelpCommandsDialog from '$lib/components/workspace/HelpCommandsDialog.svelte';
 	import HomeScreen from '$lib/components/workspace/HomeScreen.svelte';
 	import MessagesDock from '$lib/components/workspace/MessagesDock.svelte';
@@ -19,6 +25,19 @@
 	} from '$lib/services/cad-file';
 	import { listCadCommandCatalog } from '$lib/services/cad-commands';
 	import { CadDocument } from '$lib/services/cad-document';
+	import {
+		gravarDisposicao,
+		gravarModoDecimal,
+		gravarTema,
+		lerDisposicao,
+		lerModoDecimal,
+		lerTema,
+		type Disposicao,
+		type Tema
+	} from '$lib/services/preferencias';
+	import { SessaoDeDesenhos } from '$lib/services/desenhos';
+	import { definirModoDecimal } from '$lib/command-line/pontos';
+	import type { TelaDoKernel } from '$lib/render/tela-do-kernel';
 	import {
 		clearRecentDocuments as clearStoredRecentDocuments,
 		listRecentDocuments,
@@ -42,13 +61,22 @@
 
 	let viewerHost: HTMLDivElement | null = $state(null);
 	let viewerController: NeoCadViewer | null = $state(null);
-	let activeWorkspace: WorkspaceView = $state('home');
+	// Abre na área de desenho, como o AutoCAD (spec 11, I1).
+	let activeWorkspace: WorkspaceView = $state('viewer');
+	/** Desenhos novos da sessão e a marca de alterado (spec 11, I4). */
+	const desenhos = new SessaoDeDesenhos();
 	let hasVisitedViewerWorkspace = $state(false);
 	let currentDocument: CadViewerDocumentState | null = $state(null);
 	let recentDocuments: CadRecentDocument[] = $state([]);
 	let progress: CadViewerProgressState | null = $state(null);
 	let notifications: CadViewerMessage[] = $state([]);
-	let backgroundTheme: 'light' | 'dark' = $state('dark');
+	/** Tema da interface e do desenho (spec 11, I17–I19); lido do gravado ao montar. */
+	let tema: Tema = $state('escuro');
+
+	$effect(() => {
+		document.documentElement.dataset.tema = tema;
+		viewerController?.definirFundo(tema === 'escuro');
+	});
 	let isOpening = $state(false);
 	let isViewerReady = $state(false);
 	let isDragActive = $state(false);
@@ -61,6 +89,13 @@
 	/** Documento do kernel próprio. Convive com o upstream durante a transição. */
 	let kernelDocument: CadDocument | null = $state(null);
 	let isSaving = $state(false);
+
+	/** Tela desenhada pelo kernel (ADR 0008); criada pelo componente da área de desenho. */
+	let telaDoKernel: TelaDoKernel | null = null;
+	/** O aviso de entidade não editável, que a linha de comando entrega (V7). */
+	let uneditableNotice: ((type: string) => void) | null = null;
+	/** Verdadeiro quando o desenho aberto foi lido pelo kernel e está na tela própria. */
+	let isKernelScreenVisible = $state(false);
 
 	/**
 	 * Último retrato carregado no kernel.
@@ -240,6 +275,7 @@
 			}
 
 			await writeCadDocument(kernelDocument.toDxf(), fileName, destino);
+			desenhos.marcarGravado();
 
 			pushNotification(
 				perda == null ? 'success' : 'warning',
@@ -271,7 +307,9 @@
 				return;
 			}
 
+			desenhos.marcarAlterado();
 			refreshHistory();
+			telaDoKernel?.atualizar();
 		} catch (error) {
 			pushNotification(
 				'error',
@@ -286,7 +324,9 @@
 				return;
 			}
 
+			desenhos.marcarAlterado();
 			refreshHistory();
+			telaDoKernel?.atualizar();
 		} catch (error) {
 			pushNotification(
 				'error',
@@ -334,6 +374,16 @@
 
 	function showAboutWorkspace(): void {
 		activeWorkspace = 'about';
+	}
+
+	/** Quem começa um comando na linha de comando; chega quando ela monta. */
+	let runCommand: ((command: string) => void) | null = null;
+
+	/** Item de `Desenhar` ou `Modificar`: leva à aba do desenho e começa o comando (I15). */
+	function runMenuCommand(command: string): void {
+		if (currentDocument == null) return;
+		showViewerWorkspace(true);
+		runCommand?.(command);
 	}
 
 	function showViewerWorkspace(force = false): void {
@@ -435,9 +485,20 @@
 	async function readDxfWithKernel(payload: CadDocumentPayload): Promise<CadDxfOpenReport | null> {
 		try {
 			kernelDocument ??= await CadDocument.create();
+			marcarAbertura('kernel-criado');
 			const report = kernelDocument.openDxf(payload.content);
+			marcarAbertura('dxf-lido');
 
 			kernelReadNatively = true;
+			desenhos.marcarAberto();
+			// O arquivo já é o desenho da aba: salvar não pode sair com o nome do anterior.
+			currentDocument = {
+				fileName: payload.fileName,
+				docTitle: payload.fileName,
+				mode: 'write',
+				source: payload.source,
+				path: payload.path
+			};
 			// O aviso de perda passa a ter fonte única: o próprio kernel.
 			lastLoadReport = null;
 			refreshHistory();
@@ -453,6 +514,8 @@
 				pushNotification('warning', `Leitura DXF: ${erro}.`);
 			}
 
+			showKernelScreen(kernelDocument);
+
 			return report;
 		} catch (error) {
 			kernelReadNatively = false;
@@ -465,6 +528,126 @@
 
 			return null;
 		}
+	}
+
+	/**
+	 * Mostra o desenho do kernel na tela própria, sem esperar o upstream.
+	 *
+	 * Se a tela não puder ser preparada, o upstream continua desenhando: o
+	 * desenho não deixa de aparecer por causa dela.
+	 */
+	function showKernelScreen(documento: CadDocument): void {
+		if (telaDoKernel == null) {
+			return;
+		}
+
+		try {
+			telaDoKernel.mostrar(documento);
+			isKernelScreenVisible = true;
+			hasVisitedViewerWorkspace = true;
+			activeWorkspace = 'viewer';
+		} catch (error) {
+			isKernelScreenVisible = false;
+			pushNotification(
+				'warning',
+				error instanceof Error
+					? `A tela própria não pôde mostrar o desenho: ${error.message}`
+					: 'A tela própria não pôde mostrar o desenho.'
+			);
+		}
+	}
+
+	/**
+	 * Pergunta antes de trocar o desenho da aba quando ele foi alterado (spec 11,
+	 * I4). Recusar mantém o desenho como está.
+	 */
+	async function confirmDiscardChanges(): Promise<boolean> {
+		if (!desenhos.precisaConfirmar()) {
+			return true;
+		}
+
+		const titulo = currentDocument?.docTitle ?? 'o desenho atual';
+		const mensagem = `As alterações em ${titulo} não foram salvas e serão descartadas. Continuar?`;
+
+		if (!isTauriRuntime) {
+			return window.confirm(mensagem);
+		}
+
+		const { confirm } = await import('@tauri-apps/plugin-dialog');
+
+		return confirm(mensagem, { title: 'Descartar alterações', kind: 'warning' });
+	}
+
+	/** Conta as trocas do desenho da aba, para uma criação atrasada não sobrescrever outra. */
+	let trocasDeDesenho = 0;
+
+	/** Um desenho novo e vazio na aba, `DesenhoN`, no espaço-modelo (spec 11, I1 e I4). */
+	async function startNewDrawing(): Promise<void> {
+		const troca = ++trocasDeDesenho;
+
+		try {
+			const documento = await CadDocument.create();
+
+			// Um arquivo aberto enquanto o kernel carregava ganha a aba.
+			if (troca !== trocasDeDesenho) {
+				return;
+			}
+
+			const nome = desenhos.criar();
+
+			kernelDocument = documento;
+			kernelReadNatively = true;
+			lastLoadReport = null;
+			currentDocument = {
+				fileName: `${nome}.dxf`,
+				docTitle: nome,
+				mode: 'write',
+				source: isTauriRuntime ? 'tauri' : 'browser'
+			};
+			refreshHistory();
+			isKernelScreenVisible = false;
+			telaDoKernel?.sobrepor(null);
+			viewerController?.seguirVistaDoKernel(null);
+			showKernelScreen(documento);
+		} catch (error) {
+			pushNotification(
+				'error',
+				error instanceof Error
+					? `Não foi possível criar o desenho novo: ${error.message}`
+					: 'Não foi possível criar o desenho novo.'
+			);
+		}
+	}
+
+	async function newDrawingAction(): Promise<void> {
+		if (await confirmDiscardChanges()) {
+			await startNewDrawing();
+		}
+	}
+
+	function handleKernelScreenReady(tela: TelaDoKernel): void {
+		telaDoKernel = tela;
+		if (kernelDocument == null && currentDocument == null) {
+			void startNewDrawing();
+		}
+		// Spec 07, V6: o que a tela não exibe vai para a área de mensagens.
+		tela.avisarCom((mensagem) => pushNotification('warning', mensagem));
+		// Spec 07, V7: o upstream diz o que ele desenha sob o clique.
+		tela.consultarNaoModelado(
+			(ponto, raioPx) => viewerController?.tipoNaoModeladoSob(ponto, raioPx) ?? null
+		);
+		tela.aoNaoEditavel(uneditableNotice);
+	}
+
+	/** Depois de cada edição pela linha de comando: o menu e a tela releem o kernel. */
+	function afterCommandEdit(): void {
+		desenhos.marcarAlterado();
+		refreshHistory();
+		telaDoKernel?.atualizar();
+	}
+
+	function handleKernelScreenError(message: string): void {
+		pushNotification('warning', `Tela própria indisponível: ${message}`);
 	}
 
 	/**
@@ -484,10 +667,20 @@
 		};
 
 		currentDocument = state;
+		desenhos.marcarAberto();
 		hasVisitedViewerWorkspace = true;
 		activeWorkspace = 'viewer';
 		clearProgress();
 		void rememberDocument(state);
+	}
+
+	/** Tipos que a tela própria desenha; vazio se o kernel não os informar. */
+	function screenEntityTypes(): string[] {
+		try {
+			return kernelDocument?.getScreenEntityTypes() ?? [];
+		} catch {
+			return [];
+		}
 	}
 
 	async function openCadPayload(payload: CadDocumentPayload): Promise<void> {
@@ -495,16 +688,31 @@
 			throw new Error('Viewer CAD ainda não foi inicializado.');
 		}
 
+		trocasDeDesenho += 1;
+
 		kernelReadNatively = false;
+		isKernelScreenVisible = false;
+		telaDoKernel?.sobrepor(null);
+		viewerController.seguirVistaDoKernel(null);
 
 		// A leitura nativa acontece **antes** do upstream e não depende dele: é o
 		// que faz um arquivo que o parser de terceiro não abre continuar sendo um
 		// documento aqui.
 		const kernelReport = isDxfPayload(payload.fileName) ? await readDxfWithKernel(payload) : null;
+		marcarAbertura('kernel-leu');
 
+		// O que a tela própria já desenha, o upstream não desenha de novo (MT-KV-13a).
+		viewerController.definirTiposDoKernel(
+			kernelReport != null && isKernelScreenVisible ? screenEntityTypes() : []
+		);
 		const isSuccess = await viewerController.openDocument(payload, 'write');
+		marcarAbertura('upstream-aberto');
 
 		if (isSuccess) {
+			if (kernelReport != null && isKernelScreenVisible) {
+				const upstream = viewerController;
+				telaDoKernel?.sobrepor((vista) => upstream.seguirVistaDoKernel(vista));
+			}
 			return;
 		}
 
@@ -523,7 +731,7 @@
 	}
 
 	async function openCadDrawing(): Promise<void> {
-		if (viewerController == null || isOpening) {
+		if (viewerController == null || isOpening || !(await confirmDiscardChanges())) {
 			return;
 		}
 
@@ -534,7 +742,9 @@
 		};
 
 		try {
+			marcarAbertura('escolha');
 			const payload = await selectCadDocument();
+			marcarAbertura('arquivo-lido');
 
 			if (payload == null) {
 				pushNotification('info', 'A abertura do desenho foi cancelada.');
@@ -567,6 +777,10 @@
 				'warning',
 				'Este item recente não possui caminho persistido para reabertura.'
 			);
+			return;
+		}
+
+		if (!(await confirmDiscardChanges())) {
 			return;
 		}
 
@@ -603,6 +817,10 @@
 			return;
 		}
 
+		if (!(await confirmDiscardChanges())) {
+			return;
+		}
+
 		try {
 			isOpening = true;
 			progress = {
@@ -611,7 +829,9 @@
 			};
 
 			const source = isTauriRuntime ? 'tauri' : 'browser';
+			marcarAbertura('escolha');
 			const payload = await createCadDocumentPayloadFromFile(file, source);
+			marcarAbertura('arquivo-lido');
 			await openCadPayload(payload);
 			pushNotification('info', `Arquivo recebido por arrastar e soltar: ${payload.fileName}`);
 		} catch (error) {
@@ -627,28 +847,39 @@
 	}
 
 	function fitDrawingToView(): void {
-		viewerController?.zoomToFit();
+		if (isKernelScreenVisible) {
+			telaDoKernel?.enquadrar();
+		} else {
+			viewerController?.zoomToFit();
+		}
 		pushNotification('info', 'Ajuste de visualização aplicado ao desenho.');
 	}
 
-	function toggleViewerBackground(): void {
-		backgroundTheme = viewerController?.toggleBackground() ?? backgroundTheme;
-		pushNotification(
-			'info',
-			`Tema do canvas alterado para ${backgroundTheme === 'dark' ? 'escuro' : 'claro'}.`
-		);
+	/** Modo de vírgula decimal (spec 10, D10); lido do que ficou gravado ao montar. */
+	let decimalVirgula = $state(false);
+
+	function toggleDecimalMode(): void {
+		decimalVirgula = !decimalVirgula;
+		const modo = decimalVirgula ? 'virgula' : 'ponto';
+		definirModoDecimal(modo);
+		gravarModoDecimal(modo);
+	}
+
+	/** A disposição: a clássica ou a faixa de opções (spec 11, I27); lida ao montar. */
+	let disposicao: Disposicao = $state('classica');
+
+	function toggleRibbon(): void {
+		disposicao = disposicao === 'faixa' ? 'classica' : 'faixa';
+		gravarDisposicao(disposicao);
+	}
+
+	function toggleTheme(): void {
+		tema = tema === 'escuro' ? 'claro' : 'escuro';
+		gravarTema(tema);
 	}
 
 	function showCommandsHelp(): void {
-		if (!isViewerReady || viewerController == null) {
-			pushNotification(
-				'info',
-				'O catálogo de comandos fica disponível após a inicialização do viewer.'
-			);
-			return;
-		}
-
-		commandCatalog = listCadCommandCatalog(viewerController);
+		commandCatalog = listCadCommandCatalog();
 		isCommandsHelpOpen = true;
 	}
 
@@ -658,6 +889,28 @@
 
 	onMount(() => {
 		void refreshRecentDocuments();
+		const modoDecimal = lerModoDecimal();
+		definirModoDecimal(modoDecimal);
+		decimalVirgula = modoDecimal === 'virgula';
+		tema = lerTema();
+		disposicao = lerDisposicao();
+		// O que a CSP bloquear vira aviso, com a contagem (spec 09, S6b).
+		const pararDeVigiar = vigiarBloqueios(document, (n) =>
+			pushNotification('warning', mensagemDeBloqueios(n))
+		);
+
+		// Só no build dos testes (spec 07); sem a variável, o import some do pacote.
+		if (import.meta.env.VITE_NEOCAD_SONDA === '1') {
+			void import('$lib/services/sonda').then(({ criarSonda }) => {
+				(window as unknown as { __neocadSonda?: unknown }).__neocadSonda = criarSonda({
+					documento: () => kernelDocument,
+					aposEditar: () => {
+						refreshHistory();
+						telaDoKernel?.atualizar();
+					}
+				});
+			});
+		}
 
 		let controller: NeoCadViewer | null = null;
 		let isDisposed = false;
@@ -682,6 +935,7 @@
 				},
 				onDocumentActivated: (state) => {
 					currentDocument = state;
+					desenhos.marcarAberto();
 					hasVisitedViewerWorkspace = true;
 					activeWorkspace = 'viewer';
 					clearProgress();
@@ -710,6 +964,7 @@
 		});
 
 		return () => {
+			pararDeVigiar();
 			isDisposed = true;
 			isViewerReady = false;
 			currentDocument = null;
@@ -736,9 +991,8 @@
 <section class="app-shell">
 	<AppTopMenu
 		appName={appMetadata.name}
+		currentDocumentTitle={currentDocument?.docTitle ?? null}
 		{activeWorkspace}
-		currentDocumentTitle={currentDocument?.fileName ?? null}
-		{hasVisitedViewerWorkspace}
 		{unreadMessages}
 		{isOpening}
 		{recentDocuments}
@@ -746,8 +1000,9 @@
 		onUndo={undoAction}
 		onRedo={redoAction}
 		onGoHome={showHomeWorkspace}
-		onGoViewer={() => showViewerWorkspace()}
+		onGoViewer={() => showViewerWorkspace(true)}
 		onGoAbout={showAboutWorkspace}
+		onNewDrawing={newDrawingAction}
 		onOpenDrawing={openCadDrawing}
 		onSaveDrawing={saveDrawingAction}
 		onSaveDrawingAs={saveDrawingAsAction}
@@ -756,9 +1011,35 @@
 		onOpenRecent={openRecentDrawing}
 		onClearRecents={clearRecentDocumentsList}
 		onFitView={fitDrawingToView}
-		onToggleBackground={toggleViewerBackground}
+		temaClaro={tema === 'claro'}
+		onToggleTheme={toggleTheme}
+		faixa={disposicao === 'faixa'}
+		onToggleRibbon={toggleRibbon}
+		{decimalVirgula}
+		onToggleDecimal={toggleDecimalMode}
 		onToggleMessages={toggleMessagesDock}
 		onShowCommands={showCommandsHelp}
+		onRunCommand={runMenuCommand}
+	/>
+
+	{#if disposicao === 'faixa'}
+		<Ribbon
+			onRunCommand={runMenuCommand}
+			onFitView={fitDrawingToView}
+			temaClaro={tema === 'claro'}
+			onToggleTheme={toggleTheme}
+			{decimalVirgula}
+			onToggleDecimal={toggleDecimalMode}
+		/>
+	{:else}
+		<ToolBar onRunCommand={runMenuCommand} />
+	{/if}
+
+	<FileTabs
+		drawingTitle={currentDocument?.docTitle ?? null}
+		active={activeWorkspace === 'home' ? 'home' : activeWorkspace === 'viewer' ? 'drawing' : null}
+		onShowHome={showHomeWorkspace}
+		onShowDrawing={() => showViewerWorkspace(true)}
 	/>
 
 	<div class="workspace-stage">
@@ -788,20 +1069,30 @@
 		>
 			<ViewerScreen
 				{currentDocument}
-				{backgroundTheme}
+				backgroundTheme={tema === 'escuro' ? 'dark' : 'light'}
 				{progress}
-				{isViewerReady}
-				{isOpening}
 				{isDragActive}
 				{isTauriRuntime}
-				onOpenDrawing={openCadDrawing}
-				onFitView={fitDrawingToView}
-				onToggleBackground={toggleViewerBackground}
 				onDragEnter={handleViewerDragEnter}
 				onDragOver={handleViewerDragOver}
 				onDragLeave={handleViewerDragLeave}
 				onDrop={handleFileDrop}
 				onViewerHostReady={handleViewerHostReady}
+				{isKernelScreenVisible}
+				onKernelScreenReady={handleKernelScreenReady}
+				onKernelScreenError={handleKernelScreenError}
+				commandDocument={() => kernelDocument}
+				onCommandEdit={afterCommandEdit}
+				onClearSelection={() => telaDoKernel?.esvaziarSelecao()}
+				selectedEntities={() => telaDoKernel?.selecionados ?? []}
+				allEntities={() => telaDoKernel?.todas() ?? []}
+				setChoiceMode={(onChoose) => telaDoKernel?.definirEscolha(onChoose)}
+				setPointMode={(onPoint) => telaDoKernel?.definirPonto(onPoint)}
+				setUneditableNotice={(notice) => {
+					uneditableNotice = notice;
+					telaDoKernel?.aoNaoEditavel(notice);
+				}}
+				setCommandRunner={(run) => (runCommand = run)}
 			/>
 		</section>
 
@@ -821,13 +1112,7 @@
 			/>
 		</section>
 
-		<MessagesDock
-			{notifications}
-			isVisible={isMessagesVisible}
-			{unreadMessages}
-			onOpen={openMessagesDock}
-			onClose={closeMessagesDock}
-		/>
+		<MessagesDock {notifications} isVisible={isMessagesVisible} onClose={closeMessagesDock} />
 
 		<HelpCommandsDialog
 			open={isCommandsHelpOpen}

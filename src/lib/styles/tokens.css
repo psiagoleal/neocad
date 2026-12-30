@@ -1,20 +1,34 @@
-:root {
-	--color-bg-top: #07111f;
-	--color-bg-mid: #091728;
-	--color-bg-bottom: #0d1f35;
-	--color-surface: rgba(8, 20, 37, 0.84);
+:root,
+:root[data-tema='escuro'] {
+	/* Tema escuro, cinza como o do AutoCAD (spec 11, I17). */
+	color-scheme: dark;
+	--color-bg: #2b3038;
+	--color-desenho: rgb(33, 40, 48);
+	--color-surface: #353b45;
+	--color-menu-bg: #2f353e;
+	--color-overlay: rgba(24, 28, 34, 0.78);
 	--color-surface-muted: rgba(255, 255, 255, 0.04);
-	--color-surface-strong: rgba(127, 179, 255, 0.14);
-	--color-border: rgba(127, 179, 255, 0.12);
-	--color-border-strong: rgba(127, 179, 255, 0.22);
-	--color-text: #edf4ff;
-	--color-text-muted: #c8daf8;
-	--color-text-soft: #9ab8e8;
-	--color-label: #8fb7ff;
-	--color-accent: #7fb3ff;
-	--color-accent-strong: #4f8fff;
-	--color-accent-soft: #87b8ff;
+	--color-surface-strong: rgba(255, 255, 255, 0.12);
+	--color-hover: rgba(255, 255, 255, 0.1);
+	--color-control: rgba(255, 255, 255, 0.06);
+	--color-border: rgba(255, 255, 255, 0.1);
+	--color-border-strong: rgba(255, 255, 255, 0.18);
+	--color-text: #eceff3;
+	--color-text-muted: #c9ced6;
+	--color-text-soft: #a9b1bc;
+	--color-text-disabled: rgba(236, 239, 243, 0.45);
+	--color-label: #9cc0f0;
+	--color-accent: #7cb0f5;
+	--color-accent-strong: #2a66c4;
+	--color-on-accent: #ffffff;
 	--color-danger: #ff7b7b;
+	--color-on-danger: #1b1f24;
+	--color-ok: #8fd19e;
+	--color-linha-fundo: rgba(43, 48, 56, 0.82);
+	--color-linha-texto: #dfe3e8;
+	--color-linha-forte: #ffffff;
+	--color-linha-eco: #aab2bd;
+	--color-linha-erro: #ffb4a8;
 	--color-success: rgba(49, 196, 141, 0.12);
 	--color-success-border: rgba(49, 196, 141, 0.24);
 	--color-warning: rgba(255, 189, 89, 0.13);
@@ -39,8 +53,47 @@
 	--font-family-base: 'Inter', 'Segoe UI', system-ui, sans-serif;
 	--transition-fast: 180ms ease;
 	--z-workspace: 1;
-	--z-fab: 30;
 	--z-dock: 31;
 	--z-top-menu: 40;
 	--z-menu: 50;
+}
+
+:root[data-tema='claro'] {
+	/* Tema claro, em `Exibir > Tema claro` (spec 11, I18). */
+	color-scheme: light;
+	--color-bg: #e9ecf0;
+	--color-desenho: rgb(246, 248, 251);
+	--color-surface: #f5f6f8;
+	--color-menu-bg: #ffffff;
+	--color-overlay: rgba(240, 242, 245, 0.82);
+	--color-surface-muted: rgba(0, 0, 0, 0.03);
+	--color-surface-strong: rgba(0, 0, 0, 0.08);
+	--color-hover: rgba(0, 0, 0, 0.07);
+	--color-control: rgba(0, 0, 0, 0.04);
+	--color-border: rgba(0, 0, 0, 0.12);
+	--color-border-strong: rgba(0, 0, 0, 0.2);
+	--color-text: #1c2128;
+	--color-text-muted: #39414b;
+	--color-text-soft: #4f5966;
+	--color-text-disabled: rgba(28, 33, 40, 0.45);
+	--color-label: #2457a6;
+	--color-accent: #1f5fc2;
+	--color-accent-strong: #2a66c4;
+	--color-on-accent: #ffffff;
+	--color-danger: #c62828;
+	--color-on-danger: #ffffff;
+	--color-ok: #1f7a3a;
+	--color-linha-fundo: rgba(245, 246, 248, 0.86);
+	--color-linha-texto: #1c2128;
+	--color-linha-forte: #000000;
+	--color-linha-eco: #4f5966;
+	--color-linha-erro: #b3261e;
+	--color-success: rgba(31, 122, 58, 0.1);
+	--color-success-border: rgba(31, 122, 58, 0.24);
+	--color-warning: rgba(176, 110, 0, 0.1);
+	--color-warning-border: rgba(176, 110, 0, 0.24);
+	--color-error: rgba(198, 40, 40, 0.1);
+	--color-error-border: rgba(198, 40, 40, 0.24);
+	--color-info: rgba(31, 95, 194, 0.08);
+	--color-info-border: rgba(31, 95, 194, 0.2);
 }
